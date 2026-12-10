@@ -89,6 +89,35 @@ header[data-testid="stHeader"] {
 [data-testid="collapsedControl"] {
     display: none;
 }
+
+/* Styling kartu skor penyisihan agar nama tim & skor terpisah rapi */
+.match-card {
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #F8FAFC;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+.match-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94A3B8;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 4px;
+    text-transform: uppercase;
+}
+.team-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    font-size: 13px;
+}
+.winner {
+    font-weight: bold;
+    color: #4ADE80;
+}
 </style>
 """, unsafe_allow_html=True)
 
