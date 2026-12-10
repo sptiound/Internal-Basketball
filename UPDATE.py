@@ -17,8 +17,7 @@ st.set_page_config(
 # ==============================================================================
 
 # --- A. LINK GOOGLE SPREADSHEET KHUSUS JADWAL PERTANDINGAN ---
-SPREADSHEET_ID = "https://docs.google.com/spreadsheets/d/1zqkOQUnx68bJB5MK0AhkqC9upJlHbK2dYdo8dU5XoVs/edit?usp=sharing"
-GID = "0"
+SPREADSHEET_ID = "1zqkOQUnx68bJB5MK0AhkqC9upJlHbK2dYdo8dU5XoVs"
 
 # --- B. STATUS LAPANGAN / FORCE MAJEURE ---
 # Pilihan STATUS_LAPANGAN: "NORMAL" atau "DELAY"
@@ -69,7 +68,8 @@ DATA_PA = {
     "FINAL": [0, 0],  # Final PA: Win SF1 vs Win SF2
 }
 
-GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid={GID}"
+# Tanpa parameter &gid= agar otomatis membaca sheet pertama apa pun nomor gid-nya
+GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv"
 
 # ==============================================================================
 # 3. STYLING TEMA NIBC 2026 (LIGHT GLASSMORPHISM • BIRU NAVY & KUNING AKSEN)
@@ -253,7 +253,7 @@ def load_jadwal_pertandingan(csv_url):
 
             if current_day is None:
                 continue
-            if col_b.upper() in ["PANITIA", "WAKTU", ""]:
+            if col_b.upper() in ["PANITIA", "WAKTU", ""] or col_b.upper().startswith("P="):
                 continue
 
             days_data[current_day].append({
@@ -263,9 +263,9 @@ def load_jadwal_pertandingan(csv_url):
                 "Keterangan": col_e if col_e else "-"
             })
 
-        return {k: pd.DataFrame(v) for k, v in days_data.items() if len(v) > 0}
-    except Exception:
-        return {}
+        return {k: pd.DataFrame(v) for k, v in days_data.items() if len(v) > 0}, None
+    except Exception as e:
+        return {}, str(e)
 
 # ==============================================================================
 # 5. FUNGSI PERHITUNGAN KLASEMEN & RENDER UI
@@ -482,7 +482,7 @@ tab_jadwal, tab_klasemen = st.tabs(["📅 Jadwal Pertandingan", "🏆 Klasemen &
 # ------------------------------------------------------------------------------
 with tab_jadwal:
     st.subheader("📅 Jadwal Pertandingan")
-    days_dict = load_jadwal_pertandingan(GSHEET_CSV_URL)
+    days_dict, err_msg = load_jadwal_pertandingan(GSHEET_CSV_URL)
 
     if days_dict:
         day_names = list(days_dict.keys())
@@ -499,6 +499,8 @@ with tab_jadwal:
                 )
     else:
         st.warning("⚠️ Jadwal pertandingan belum terbaca. Pastikan akses Share pada Spreadsheet sudah diatur ke 'Anyone with the link can view'.")
+        if err_msg:
+            st.caption(f"Detail teknis: {err_msg}")
 
 # ------------------------------------------------------------------------------
 # TAB 2: KLASEMEN & BABAK FINAL
