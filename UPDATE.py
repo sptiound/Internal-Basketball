@@ -16,69 +16,63 @@ st.set_page_config(
 # 2. PANEL KONTROL PANITIA (EDIT BAGIAN INI DI GITHUB SAAT HARI H)
 # ==============================================================================
 
-# --- A. SAKLAR FITUR & STATUS LAPANGAN ---
-# Ubah menjadi True jika jadwal rundown sudah fiks dan siap ditampilkan
-TAMPILKAN_RUNDOWN = False
+# --- A. LINK GOOGLE SPREADSHEET KHUSUS JADWAL PERTANDINGAN ---
+SPREADSHEET_ID = "1zqkOQUnx68bJB5MK0AhkqC9upJlHbK2dYdo8dU5XoVs"
+GID = "0"
 
+# --- B. STATUS LAPANGAN / FORCE MAJEURE ---
 # Pilihan STATUS_LAPANGAN: "NORMAL" atau "DELAY"
 STATUS_LAPANGAN = "NORMAL"
 PESAN_DELAY = "⚠️ INFO LAPANGAN: Pertandingan ditunda sementara karena hujan. Mohon seluruh tim & panitia standby menunggu informasi lanjutan."
 
-# --- B. DATA KATEGORI PUTRI (3 TIM -> 3 GAME GRUP + SEMIFINAL + FINAL = 5 GAME) ---
+# --- C. DATA KATEGORI PUTRI (3 TIM -> 3 GAME GRUP + SEMIFINAL + FINAL = 5 GAME) ---
 DATA_PI = {
-    "TIM_1": "FIKS",
-    "TIM_2": "FEB",
+    "TIM_1": "FEB",
+    "TIM_2": "FIKS",
     "TIM_3": "Penjas",
 
-    # Penyisihan Grup (3 Game) -> Isi [0, 0] jika belum main
-    "G1": [0, 0],  # TIM_1 vs TIM_2
-    "G2": [0, 0],  # TIM_1 vs TIM_3
-    "G3": [0, 0],  # TIM_2 vs TIM_3
+    # Penyisihan Grup sesuai urutan Jadwal (Isi [0, 0] jika belum main)
+    "G1": [0, 0],  # Game 1 (PI): FEB vs FIKS
+    "G2": [0, 0],  # Game 2 (PI): FIKS vs Penjas
+    "G3": [0, 0],  # Game 3 (PI): FEB vs Penjas
 
     # Babak Lanjutan (2 Game)
-    "SF": [0, 0],     # Game 4 (Semifinal): Rank 2 Grup vs Rank 3 Grup
-    "FINAL": [0, 0],  # Game 5 (Grand Final): Rank 1 Grup vs Pemenang Game 4
+    "SF": [0, 0],     # Semifinal PI: Rank 2 Grup vs Rank 3 Grup
+    "FINAL": [0, 0],  # Final PI: Rank 1 Grup vs Pemenang Semifinal
 }
 
-# --- C. DATA KATEGORI PUTRA (6 TIM -> 2 GRUP @3 TIM + SEMIFINAL + FINAL) ---
+# --- D. DATA KATEGORI PUTRA (6 TIM -> 2 GRUP @3 TIM + SEMIFINAL + FINAL) ---
 DATA_PA = {
     # 3 Tim Grup A
-    "A1": "Penjas A",
-    "A2": "FIKS",
-    "A3": "FTIK",
+    "A1": "FIKS",
+    "A2": "FTIK",
+    "A3": "Penjas A",
 
     # 3 Tim Grup B
     "B1": "Penjas B",
     "B2": "FEB",
     "B3": "Penjas C",
 
-    # Penyisihan Grup A (3 Game)
-    "GA1": [0, 0],  # A1 vs A2
-    "GA2": [0, 0],  # A1 vs A3
-    "GA3": [0, 0],  # A2 vs A3
+    # Penyisihan Grup A sesuai urutan Jadwal
+    "GA1": [0, 0],  # Game 1 (A | PA): FIKS vs FTIK
+    "GA2": [0, 0],  # Game 2 (A | PA): Penjas A vs FIKS
+    "GA3": [0, 0],  # Game 3 (A | PA): Penjas A vs FTIK
 
-    # Penyisihan Grup B (3 Game)
-    "GB1": [0, 0],  # B1 vs B2
-    "GB2": [0, 0],  # B1 vs B3
-    "GB3": [0, 0],  # B2 vs B3
+    # Penyisihan Grup B sesuai urutan Jadwal
+    "GB1": [0, 0],  # Game 1 (B | PA): Penjas B vs FEB
+    "GB2": [0, 0],  # Game 2 (B | PA): Penjas B vs Penjas C
+    "GB3": [0, 0],  # Game 3 (B | PA): FEB vs Penjas C
 
     # Babak Knockout
     "SF1": [0, 0],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
     "SF2": [0, 0],    # Semifinal 2: Juara Grup B vs Runner-up Grup A
-    "FINAL": [0, 0],  # Grand Final: Win SF1 vs Win SF2
+    "FINAL": [0, 0],  # Final PA: Win SF1 vs Win SF2
 }
 
-# ==============================================================================
-# 3. KONFIGURASI LINK GOOGLE SPREADSHEET RUNDOWN
-# ==============================================================================
-SPREADSHEET_ID = "1n8_ACUbdFqhG__-DxVz442SEkz9ylLgKDMTMvuvfV6M"
-GID = "0"
-
-GSHEET_VIEW_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit?gid={GID}#gid={GID}"
 GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid={GID}"
 
 # ==============================================================================
-# 4. STYLING TEMA NIBC 2026 (LIGHT GLASSMORPHISM • BIRU NAVY & KUNING AKSEN)
+# 3. STYLING TEMA NIBC 2026 (LIGHT GLASSMORPHISM • BIRU NAVY & KUNING AKSEN)
 # ==============================================================================
 st.markdown("""
 <style>
@@ -194,18 +188,6 @@ h2, h3, h4 {
     box-shadow: 0 6px 20px rgba(30, 58, 138, 0.05) !important;
 }
 
-.stLinkButton a {
-    background-color: #1D4ED8 !important;
-    color: #FFFFFF !important;
-    border-radius: 999px !important;
-    font-weight: 700 !important;
-    border: none !important;
-    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25) !important;
-}
-.stLinkButton a:hover {
-    background-color: #1E3A8A !important;
-}
-
 .match-card {
     background: rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(30, 58, 138, 0.14);
@@ -248,10 +230,10 @@ h2, h3, h4 {
 """, unsafe_allow_html=True)
 
 # ==============================================================================
-# 5. PARSER RUNDOWN DARI GOOGLE SPREADSHEET
+# 4. PARSER JADWAL PERTANDINGAN DARI GOOGLE SPREADSHEET
 # ==============================================================================
 @st.cache_data(ttl=15)
-def load_rundown_per_hari(csv_url):
+def load_jadwal_pertandingan(csv_url):
     try:
         raw_df = pd.read_csv(csv_url, header=None)
         days_data = {}
@@ -286,7 +268,7 @@ def load_rundown_per_hari(csv_url):
         return {}
 
 # ==============================================================================
-# 6. FUNGSI PERHITUNGAN KLASEMEN & RENDER UI
+# 5. FUNGSI PERHITUNGAN KLASEMEN & RENDER UI
 # ==============================================================================
 def hitung_klasemen_3_tim(teams, matches):
     stats = {
@@ -476,18 +458,61 @@ def render_knockout_html(cards_col1, gf_title, gf_t1, gf_s1, gf_t2, gf_s2, champ
     """
     components.html(html, height=canvas_height + 16, scrolling=False)
 
-def render_klasemen_section():
+# ==============================================================================
+# 6. TAMPILAN UTAMA APLIKASI
+# ==============================================================================
+st.markdown("""
+<div class="nibc-hero">
+    <h1 class="nibc-title">🏀 NIBC 2026</h1>
+    <div class="nibc-bar"></div>
+    <p class="nibc-sub">Nusantara Internal Basketball Championship · UNP Kediri · Jadwal & Klasemen Resmi</p>
+</div>
+""", unsafe_allow_html=True)
+
+# Banner Pengumuman Lapangan
+if STATUS_LAPANGAN.upper() != "NORMAL":
+    st.error(PESAN_DELAY)
+else:
+    st.info("✅ Kondisi lapangan kondusif. Pertandingan berjalan sesuai jadwal.")
+
+tab_jadwal, tab_klasemen = st.tabs(["📅 Jadwal Pertandingan", "🏆 Klasemen & Babak Final"])
+
+# ------------------------------------------------------------------------------
+# TAB 1: JADWAL PERTANDINGAN
+# ------------------------------------------------------------------------------
+with tab_jadwal:
+    st.subheader("📅 Jadwal Pertandingan")
+    days_dict = load_jadwal_pertandingan(GSHEET_CSV_URL)
+
+    if days_dict:
+        day_names = list(days_dict.keys())
+        short_labels = [name.split(",")[0].strip() for name in day_names]
+        sub_tabs = st.tabs([f"📌 {lbl}" for lbl in short_labels])
+
+        for idx, day_full_title in enumerate(day_names):
+            with sub_tabs[idx]:
+                st.markdown(f"**{day_full_title}**")
+                st.dataframe(
+                    days_dict[day_full_title],
+                    use_container_width=True,
+                    hide_index=True
+                )
+    else:
+        st.warning("⚠️ Jadwal pertandingan belum terbaca. Pastikan akses Share pada Spreadsheet sudah diatur ke 'Anyone with the link can view'.")
+
+# ------------------------------------------------------------------------------
+# TAB 2: KLASEMEN & BABAK FINAL
+# ------------------------------------------------------------------------------
+with tab_klasemen:
     sub_pi, sub_pa = st.tabs(["👩 Kategori Putri (3 Tim • 5 Game)", "👨 Kategori Putra (6 Tim • 2 Grup)"])
 
-    # --------------------------------------------------------------------------
-    # KATEGORI PUTRI (3 TIM, TOTAL 5 GAME: 3 GRUP + SEMIFINAL + FINAL)
-    # --------------------------------------------------------------------------
+    # KATEGORI PUTRI
     with sub_pi:
         pi_teams = [DATA_PI["TIM_1"], DATA_PI["TIM_2"], DATA_PI["TIM_3"]]
         pi_matches = [
             (DATA_PI["TIM_1"], DATA_PI["G1"][0], DATA_PI["TIM_2"], DATA_PI["G1"][1]),
-            (DATA_PI["TIM_1"], DATA_PI["G2"][0], DATA_PI["TIM_3"], DATA_PI["G2"][1]),
-            (DATA_PI["TIM_2"], DATA_PI["G3"][0], DATA_PI["TIM_3"], DATA_PI["G3"][1]),
+            (DATA_PI["TIM_2"], DATA_PI["G2"][0], DATA_PI["TIM_3"], DATA_PI["G2"][1]),
+            (DATA_PI["TIM_1"], DATA_PI["G3"][0], DATA_PI["TIM_3"], DATA_PI["G3"][1]),
         ]
         df_pi, pi_done = hitung_klasemen_3_tim(pi_teams, pi_matches)
 
@@ -500,14 +525,14 @@ def render_klasemen_section():
         with col_h:
             st.markdown("#### 📋 Hasil Penyisihan (Game 1–3)")
             st.markdown(
-                match_card_html("GAME 1 (GRUP PUTRI)", DATA_PI["TIM_1"], DATA_PI["G1"][0], DATA_PI["TIM_2"], DATA_PI["G1"][1], is_putri=True) + "<br>" +
-                match_card_html("GAME 2 (GRUP PUTRI)", DATA_PI["TIM_1"], DATA_PI["G2"][0], DATA_PI["TIM_3"], DATA_PI["G2"][1], is_putri=True) + "<br>" +
-                match_card_html("GAME 3 (GRUP PUTRI)", DATA_PI["TIM_2"], DATA_PI["G3"][0], DATA_PI["TIM_3"], DATA_PI["G3"][1], is_putri=True),
+                match_card_html("GAME 1 (PI) • DAY 1", DATA_PI["TIM_1"], DATA_PI["G1"][0], DATA_PI["TIM_2"], DATA_PI["G1"][1], is_putri=True) + "<br>" +
+                match_card_html("GAME 2 (PI) • DAY 2", DATA_PI["TIM_2"], DATA_PI["G2"][0], DATA_PI["TIM_3"], DATA_PI["G2"][1], is_putri=True) + "<br>" +
+                match_card_html("GAME 3 (PI) • DAY 2", DATA_PI["TIM_1"], DATA_PI["G3"][0], DATA_PI["TIM_3"], DATA_PI["G3"][1], is_putri=True),
                 unsafe_allow_html=True
             )
 
         st.divider()
-        st.markdown("#### 🏆 Babak Playoff Putri (Game 4 & Game 5)")
+        st.markdown("#### 🏆 Babak Playoff Putri (Semifinal & Final)")
 
         r1_pi = df_pi.loc[0, "Tim"] if pi_done else "Juara Grup Putri"
         r2_pi = df_pi.loc[1, "Tim"] if pi_done else "Peringkat 2"
@@ -529,25 +554,23 @@ def render_klasemen_section():
         else:
             champ_pi = "Menunggu Final"
 
-        card_g4 = match_card_html("GAME 4 • SEMIFINAL PUTRI", r2_pi, sf_s1, r3_pi, sf_s2, is_putri=True)
+        card_g4 = match_card_html("SEMIFINAL PI • DAY 2", r2_pi, sf_s1, r3_pi, sf_s2, is_putri=True)
         render_knockout_html(
             cards_col1=[card_g4],
-            gf_title="🏆 GAME 5 • FINAL PUTRI",
+            gf_title="🏆 FINAL PI • DAY 3",
             gf_t1=r1_pi, gf_s1=gf_s1,
             gf_t2=win_sf_pi, gf_s2=gf_s2,
             champion_text=champ_pi,
             is_single_sf=True
         )
 
-    # --------------------------------------------------------------------------
-    # KATEGORI PUTRA (6 TIM: GRUP A & GRUP B -> SEMIFINAL SILANG -> FINAL)
-    # --------------------------------------------------------------------------
+    # KATEGORI PUTRA
     with sub_pa:
         ga_teams = [DATA_PA["A1"], DATA_PA["A2"], DATA_PA["A3"]]
         ga_matches = [
             (DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]),
-            (DATA_PA["A1"], DATA_PA["GA2"][0], DATA_PA["A3"], DATA_PA["GA2"][1]),
-            (DATA_PA["A2"], DATA_PA["GA3"][0], DATA_PA["A3"], DATA_PA["GA3"][1]),
+            (DATA_PA["A3"], DATA_PA["GA2"][0], DATA_PA["A1"], DATA_PA["GA2"][1]),
+            (DATA_PA["A3"], DATA_PA["GA3"][0], DATA_PA["A2"], DATA_PA["GA3"][1]),
         ]
         df_ga, ga_done = hitung_klasemen_3_tim(ga_teams, ga_matches)
 
@@ -565,9 +588,9 @@ def render_klasemen_section():
             st.dataframe(style_klasemen_table(df_ga, mode="putra"), use_container_width=True, hide_index=True)
             with st.expander("Lihat Skor Pertandingan Grup A", expanded=True):
                 st.markdown(
-                    match_card_html("GRUP A • GAME 1", DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]) + "<br>" +
-                    match_card_html("GRUP A • GAME 2", DATA_PA["A1"], DATA_PA["GA2"][0], DATA_PA["A3"], DATA_PA["GA2"][1]) + "<br>" +
-                    match_card_html("GRUP A • GAME 3", DATA_PA["A2"], DATA_PA["GA3"][0], DATA_PA["A3"], DATA_PA["GA3"][1]),
+                    match_card_html("GAME 1 (A | PA)", DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]) + "<br>" +
+                    match_card_html("GAME 2 (A | PA)", DATA_PA["A3"], DATA_PA["GA2"][0], DATA_PA["A1"], DATA_PA["GA2"][1]) + "<br>" +
+                    match_card_html("GAME 3 (A | PA)", DATA_PA["A3"], DATA_PA["GA3"][0], DATA_PA["A2"], DATA_PA["GA3"][1]),
                     unsafe_allow_html=True
                 )
 
@@ -576,9 +599,9 @@ def render_klasemen_section():
             st.dataframe(style_klasemen_table(df_gb, mode="putra"), use_container_width=True, hide_index=True)
             with st.expander("Lihat Skor Pertandingan Grup B", expanded=True):
                 st.markdown(
-                    match_card_html("GRUP B • GAME 1", DATA_PA["B1"], DATA_PA["GB1"][0], DATA_PA["B2"], DATA_PA["GB1"][1]) + "<br>" +
-                    match_card_html("GRUP B • GAME 2", DATA_PA["B1"], DATA_PA["GB2"][0], DATA_PA["B3"], DATA_PA["GB2"][1]) + "<br>" +
-                    match_card_html("GRUP B • GAME 3", DATA_PA["B2"], DATA_PA["GB3"][0], DATA_PA["B3"], DATA_PA["GB3"][1]),
+                    match_card_html("GAME 1 (B | PA)", DATA_PA["B1"], DATA_PA["GB1"][0], DATA_PA["B2"], DATA_PA["GB1"][1]) + "<br>" +
+                    match_card_html("GAME 2 (B | PA)", DATA_PA["B1"], DATA_PA["GB2"][0], DATA_PA["B3"], DATA_PA["GB2"][1]) + "<br>" +
+                    match_card_html("GAME 3 (B | PA)", DATA_PA["B2"], DATA_PA["GB3"][0], DATA_PA["B3"], DATA_PA["GB3"][1]),
                     unsafe_allow_html=True
                 )
 
@@ -615,70 +638,14 @@ def render_klasemen_section():
         else:
             champ_pa = "Menunggu Final"
 
-        card_sf1 = match_card_html("SEMIFINAL 1 (1A VS 2B)", juara_a, sf1_s1, runner_b, sf1_s2)
-        card_sf2 = match_card_html("SEMIFINAL 2 (1B VS 2A)", juara_b, sf2_s1, runner_a, sf2_s2)
+        card_sf1 = match_card_html("SEMIFINAL 1 (1A VS 2B) • DAY 2", juara_a, sf1_s1, runner_b, sf1_s2)
+        card_sf2 = match_card_html("SEMIFINAL 2 (1B VS 2A) • DAY 2", juara_b, sf2_s1, runner_a, sf2_s2)
 
         render_knockout_html(
             cards_col1=[card_sf1, card_sf2],
-            gf_title="🏆 FINAL PUTRA",
+            gf_title="🏆 FINAL PA • DAY 3",
             gf_t1=win_sf1, gf_s1=gfa_s1,
             gf_t2=win_sf2, gf_s2=gfa_s2,
             champion_text=champ_pa,
             is_single_sf=False
         )
-
-def render_rundown_section():
-    col_head, col_link = st.columns([3, 1.3])
-    with col_head:
-        st.subheader("Jadwal Kegiatan & Pertandingan")
-    with col_link:
-        st.link_button(
-            "📄 Buka Spreadsheet Keseluruhan",
-            GSHEET_VIEW_URL,
-            use_container_width=True
-        )
-
-    days_dict = load_rundown_per_hari(GSHEET_CSV_URL)
-
-    if days_dict:
-        day_names = list(days_dict.keys())
-        short_labels = [name.split(",")[0].strip() for name in day_names]
-        sub_tabs = st.tabs([f"📌 {lbl}" for lbl in short_labels])
-
-        for idx, day_full_title in enumerate(day_names):
-            with sub_tabs[idx]:
-                st.markdown(f"**{day_full_title}**")
-                st.dataframe(
-                    days_dict[day_full_title],
-                    use_container_width=True,
-                    hide_index=True
-                )
-    else:
-        st.warning("⚠️ Data belum terbaca dari Google Sheets. Pastikan akses Share pada Spreadsheet sudah diatur ke **'Anyone with the link can view'**.")
-        st.link_button("Buka Google Spreadsheet", GSHEET_VIEW_URL)
-
-# ==============================================================================
-# 7. TAMPILAN UTAMA APLIKASI
-# ==============================================================================
-st.markdown("""
-<div class="nibc-hero">
-    <h1 class="nibc-title">🏀 NIBC 2026</h1>
-    <div class="nibc-bar"></div>
-    <p class="nibc-sub">Nusantara Internal Basketball Championship · UNP Kediri · Klasemen & Babak Final</p>
-</div>
-""", unsafe_allow_html=True)
-
-# Banner Pengumuman Lapangan
-if STATUS_LAPANGAN.upper() != "NORMAL":
-    st.error(PESAN_DELAY)
-else:
-    st.info("✅ Kondisi lapangan kondusif. Pertandingan berjalan sesuai jadwal.")
-
-if TAMPILKAN_RUNDOWN:
-    tab_rundown, tab_klasemen = st.tabs(["📅 Rundown Per Hari", "🏆 Klasemen & Babak Final"])
-    with tab_rundown:
-        render_rundown_section()
-    with tab_klasemen:
-        render_klasemen_section()
-else:
-    render_klasemen_section()
