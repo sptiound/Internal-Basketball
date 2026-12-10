@@ -23,9 +23,9 @@ PESAN_DELAY = "⚠️ INFO LAPANGAN: Pertandingan ditunda sementara karena hujan
 
 # --- B. DATA KATEGORI PUTRI (3 TIM -> 3 GAME GRUP + SEMIFINAL + FINAL = 5 GAME) ---
 DATA_PI = {
-    "TIM_1": "Tim Putri A",
-    "TIM_2": "Tim Putri B",
-    "TIM_3": "Tim Putri C",
+    "TIM_1": "FEB",
+    "TIM_2": "FIKS",
+    "TIM_3": "PENJAS A",
 
     # Penyisihan Grup (3 Game) -> Isi [0, 0] jika belum main
     "G1": [0, 0],  # TIM_1 vs TIM_2
@@ -40,14 +40,14 @@ DATA_PI = {
 # --- C. DATA KATEGORI PUTRA (6 TIM -> 2 GRUP @3 TIM + SEMIFINAL + FINAL) ---
 DATA_PA = {
     # 3 Tim Grup A
-    "A1": "Tim Putra A1",
-    "A2": "Tim Putra A2",
-    "A3": "Tim Putra A3",
+    "A1": "FIKS",
+    "A2": "FTIK",
+    "A3": "PENJAS A",
 
     # 3 Tim Grup B
-    "B1": "Tim Putra B1",
-    "B2": "Tim Putra B2",
-    "B3": "Tim Putra B3",
+    "B1": "FEB",
+    "B2": "PENJAS B",
+    "B3": "PENJAS C",
 
     # Penyisihan Grup A (3 Game)
     "GA1": [0, 0],  # A1 vs A2
