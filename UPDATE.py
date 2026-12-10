@@ -28,9 +28,9 @@ DATA_PI = {
     "TIM_3": "Tim Putri C",
 
     # Penyisihan Grup (3 Game) -> Isi [0, 0] jika belum main
-    "G1": [4, 10],  # TIM_1 vs TIM_2
-    "G2": [6, 7],  # TIM_1 vs TIM_3
-    "G3": [8, 2],  # TIM_2 vs TIM_3
+    "G1": [0, 0],  # TIM_1 vs TIM_2
+    "G2": [0, 0],  # TIM_1 vs TIM_3
+    "G3": [0, 0],  # TIM_2 vs TIM_3
 
     # Babak Lanjutan (2 Game)
     "SF": [0, 0],     # Game 4 (Semifinal): Rank 2 Grup vs Rank 3 Grup
@@ -50,14 +50,14 @@ DATA_PA = {
     "B3": "Tim Putra B3",
 
     # Penyisihan Grup A (3 Game)
-    "GA1": [20, 5],  # A1 vs A2
-    "GA2": [15, 11],  # A1 vs A3
-    "GA3": [4, 5],  # A2 vs A3
+    "GA1": [0, 0],  # A1 vs A2
+    "GA2": [0, 0],  # A1 vs A3
+    "GA3": [0, 0],  # A2 vs A3
 
     # Penyisihan Grup B (3 Game)
-    "GB1": [6, 2],  # B1 vs B2
-    "GB2": [6, 8],  # B1 vs B3
-    "GB3": [2, 0],  # B2 vs B3
+    "GB1": [0, 0],  # B1 vs B2
+    "GB2": [0, 0],  # B1 vs B3
+    "GB3": [0, 0],  # B2 vs B3
 
     # Babak Knockout
     "SF1": [0, 0],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
