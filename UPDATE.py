@@ -16,7 +16,10 @@ st.set_page_config(
 # 2. PANEL KONTROL PANITIA (EDIT BAGIAN INI DI GITHUB SAAT HARI H)
 # ==============================================================================
 
-# --- A. STATUS LAPANGAN / FORCE MAJEURE ---
+# --- A. SAKLAR FITUR & STATUS LAPANGAN ---
+# Ubah menjadi True jika jadwal rundown sudah fiks dan siap ditampilkan
+TAMPILKAN_RUNDOWN = False
+
 # Pilihan STATUS_LAPANGAN: "NORMAL" atau "DELAY"
 STATUS_LAPANGAN = "NORMAL"
 PESAN_DELAY = "⚠️ INFO LAPANGAN: Pertandingan ditunda sementara karena hujan. Mohon seluruh tim & panitia standby menunggu informasi lanjutan."
@@ -92,7 +95,6 @@ st.markdown("""
     --line: rgba(30, 58, 138, 0.14);
 }
 
-/* Latar gradasi biru-kuning lembut khas NIBC 2026 */
 [data-testid="stAppViewContainer"], .stApp {
     background:
         radial-gradient(42rem 30rem at 8% 0%, #CFE0FF 0%, transparent 60%),
@@ -123,7 +125,6 @@ header[data-testid="stHeader"] {
     display: none;
 }
 
-/* Judul utama dengan garis aksen kuning di bawahnya */
 .nibc-hero {
     background: var(--glass);
     backdrop-filter: blur(16px);
@@ -156,13 +157,11 @@ header[data-testid="stHeader"] {
     margin: 0;
 }
 
-/* Styling Heading Section */
 h2, h3, h4 {
     color: #1E3A8A !important;
     font-weight: 800 !important;
 }
 
-/* Styling Tabs Pill */
 .stTabs [data-baseweb="tab-list"] {
     background: rgba(30, 58, 138, 0.07);
     border-radius: 999px;
@@ -188,7 +187,6 @@ h2, h3, h4 {
     display: none !important;
 }
 
-/* Styling Expander */
 [data-testid="stExpander"] {
     background: rgba(255, 255, 255, 0.72) !important;
     border: 1px solid rgba(30, 58, 138, 0.12) !important;
@@ -196,7 +194,6 @@ h2, h3, h4 {
     box-shadow: 0 6px 20px rgba(30, 58, 138, 0.05) !important;
 }
 
-/* Styling Link Button */
 .stLinkButton a {
     background-color: #1D4ED8 !important;
     color: #FFFFFF !important;
@@ -209,7 +206,6 @@ h2, h3, h4 {
     background-color: #1E3A8A !important;
 }
 
-/* Styling Kartu Pertandingan Penyisihan (Putih Bersih + Aksen Biru) */
 .match-card {
     background: rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(30, 58, 138, 0.14);
@@ -331,14 +327,11 @@ def hitung_klasemen_3_tim(teams, matches):
     return df, is_finished
 
 def style_klasemen_table(df, mode="putra"):
-    """Memberi highlight kuning/biru pada tabel klasemen sesuai NIBC 2026"""
     def highlight_rows(row):
         if mode == "putra":
-            # Pos 1 & 2 lolos Semifinal -> highlight kuning lembut
             if row["Pos"] in [1, 2]:
                 return ["background-color: rgba(250, 204, 21, 0.24); color: #14213D; font-weight: 700;"] * len(row)
         else:
-            # Putri: Pos 1 langsung Final (kuning), Pos 2 & 3 Semifinal (biru lembut)
             if row["Pos"] == 1:
                 return ["background-color: rgba(250, 204, 21, 0.26); color: #14213D; font-weight: 700;"] * len(row)
             else:
@@ -432,7 +425,6 @@ def render_knockout_html(cards_col1, gf_title, gf_t1, gf_s1, gf_t2, gf_s2, champ
         .winner {{
             color: #1E3A8A;
         }}
-        /* Kotak Final Kuning Lembut (#FFFBEA) sesuai NIBC 2026 */
         .gf-box {{
             position: absolute;
             left: 300px;
@@ -445,7 +437,6 @@ def render_knockout_html(cards_col1, gf_title, gf_t1, gf_s1, gf_t2, gf_s2, champ
             padding: 14px;
             box-shadow: 0 8px 22px rgba(232, 195, 58, 0.22);
         }}
-        /* Kotak Juara Biru Terang (#1D4ED8) sesuai NIBC 2026 */
         .champ {{
             background: #1D4ED8;
             color: #FFFFFF;
@@ -485,56 +476,7 @@ def render_knockout_html(cards_col1, gf_title, gf_t1, gf_s1, gf_t2, gf_s2, champ
     """
     components.html(html, height=canvas_height + 16, scrolling=False)
 
-# ==============================================================================
-# 7. TAMPILAN UTAMA APLIKASI
-# ==============================================================================
-st.markdown("""
-<div class="nibc-hero">
-    <h1 class="nibc-title">🏀 NIBC 2026</h1>
-    <div class="nibc-bar"></div>
-    <p class="nibc-sub">Nusantara Internal Basketball Championship · UNP Kediri · Jadwal & Klasemen Resmi</p>
-</div>
-""", unsafe_allow_html=True)
-
-# Banner Pengumuman Lapangan
-if STATUS_LAPANGAN.upper() != "NORMAL":
-    st.error(PESAN_DELAY)
-else:
-    st.info("✅ Kondisi lapangan kondusif. Pertandingan berjalan sesuai jadwal.")
-
-tab_rundown, tab_klasemen = st.tabs(["📅 Rundown Per Hari", "🏆 Klasemen & Babak Final"])
-
-with tab_rundown:
-    col_head, col_link = st.columns([3, 1.3])
-    with col_head:
-        st.subheader("Jadwal Kegiatan & Pertandingan")
-    with col_link:
-        st.link_button(
-            "📄 Buka Spreadsheet Keseluruhan",
-            GSHEET_VIEW_URL,
-            use_container_width=True
-        )
-
-    days_dict = load_rundown_per_hari(GSHEET_CSV_URL)
-
-    if days_dict:
-        day_names = list(days_dict.keys())
-        short_labels = [name.split(",")[0].strip() for name in day_names]
-        sub_tabs = st.tabs([f"📌 {lbl}" for lbl in short_labels])
-
-        for idx, day_full_title in enumerate(day_names):
-            with sub_tabs[idx]:
-                st.markdown(f"**{day_full_title}**")
-                st.dataframe(
-                    days_dict[day_full_title],
-                    use_container_width=True,
-                    hide_index=True
-                )
-    else:
-        st.warning("⚠️ Data belum terbaca dari Google Sheets. Pastikan akses Share pada Spreadsheet sudah diatur ke **'Anyone with the link can view'**.")
-        st.link_button("Buka Google Spreadsheet", GSHEET_VIEW_URL)
-
-with tab_klasemen:
+def render_klasemen_section():
     sub_pi, sub_pa = st.tabs(["👩 Kategori Putri (3 Tim • 5 Game)", "👨 Kategori Putra (6 Tim • 2 Grup)"])
 
     # --------------------------------------------------------------------------
@@ -684,3 +626,59 @@ with tab_klasemen:
             champion_text=champ_pa,
             is_single_sf=False
         )
+
+def render_rundown_section():
+    col_head, col_link = st.columns([3, 1.3])
+    with col_head:
+        st.subheader("Jadwal Kegiatan & Pertandingan")
+    with col_link:
+        st.link_button(
+            "📄 Buka Spreadsheet Keseluruhan",
+            GSHEET_VIEW_URL,
+            use_container_width=True
+        )
+
+    days_dict = load_rundown_per_hari(GSHEET_CSV_URL)
+
+    if days_dict:
+        day_names = list(days_dict.keys())
+        short_labels = [name.split(",")[0].strip() for name in day_names]
+        sub_tabs = st.tabs([f"📌 {lbl}" for lbl in short_labels])
+
+        for idx, day_full_title in enumerate(day_names):
+            with sub_tabs[idx]:
+                st.markdown(f"**{day_full_title}**")
+                st.dataframe(
+                    days_dict[day_full_title],
+                    use_container_width=True,
+                    hide_index=True
+                )
+    else:
+        st.warning("⚠️ Data belum terbaca dari Google Sheets. Pastikan akses Share pada Spreadsheet sudah diatur ke **'Anyone with the link can view'**.")
+        st.link_button("Buka Google Spreadsheet", GSHEET_VIEW_URL)
+
+# ==============================================================================
+# 7. TAMPILAN UTAMA APLIKASI
+# ==============================================================================
+st.markdown("""
+<div class="nibc-hero">
+    <h1 class="nibc-title">🏀 NIBC 2026</h1>
+    <div class="nibc-bar"></div>
+    <p class="nibc-sub">Nusantara Internal Basketball Championship · UNP Kediri · Klasemen & Babak Final</p>
+</div>
+""", unsafe_allow_html=True)
+
+# Banner Pengumuman Lapangan
+if STATUS_LAPANGAN.upper() != "NORMAL":
+    st.error(PESAN_DELAY)
+else:
+    st.info("✅ Kondisi lapangan kondusif. Pertandingan berjalan sesuai jadwal.")
+
+if TAMPILKAN_RUNDOWN:
+    tab_rundown, tab_klasemen = st.tabs(["📅 Rundown Per Hari", "🏆 Klasemen & Babak Final"])
+    with tab_rundown:
+        render_rundown_section()
+    with tab_klasemen:
+        render_klasemen_section()
+else:
+    render_klasemen_section()
