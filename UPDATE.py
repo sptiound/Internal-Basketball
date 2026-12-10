@@ -17,7 +17,7 @@ st.set_page_config(
 # ==============================================================================
 
 # --- A. LINK GOOGLE SPREADSHEET KHUSUS JADWAL PERTANDINGAN ---
-SPREADSHEET_ID = "1zqkOQUnx68bJB5MK0AhkqC9upJlHbK2dYdo8dU5XoVs"
+SPREADSHEET_ID = "https://docs.google.com/spreadsheets/d/1zqkOQUnx68bJB5MK0AhkqC9upJlHbK2dYdo8dU5XoVs/edit?usp=sharing"
 GID = "0"
 
 # --- B. STATUS LAPANGAN / FORCE MAJEURE ---
