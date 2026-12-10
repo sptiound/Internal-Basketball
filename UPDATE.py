@@ -506,7 +506,7 @@ with tab_jadwal:
 # TAB 2: KLASEMEN & BABAK FINAL
 # ------------------------------------------------------------------------------
 with tab_klasemen:
-    sub_pi, sub_pa = st.tabs(["👩 Kategori Putri (3 Tim • 5 Game)", "👨 Kategori Putra (6 Tim • 2 Grup)"])
+    sub_pi, sub_pa = st.tabs(["👩 Kategori Putri", "👨 Kategori Putra"])
 
     # KATEGORI PUTRI
     with sub_pi:
