@@ -48,7 +48,7 @@ DATA_PI = {
 DATA_PA = {
     # 3 Tim Grup A
     "A1": "JAYA (FIKS)",
-    "A2": "FAKULTAS TEKNIK DAN ILMU KOMPUTER",
+    "A2": "FTIK",
     "A3": "DFB CLUB",
 
     # 3 Tim Grup B
