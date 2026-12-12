@@ -437,8 +437,9 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
     # 4. Header Tabel (Biru Navy Modern)
     tx = x0
     ty = y0 + header_h
-    tw = W - (x0 * 2)
-    col_widths = [72 * S, 296 * S, 76 * S, 68 * S, 68 * S, 84 * S, 84 * S, 86 * S, 94 * S]  # Total = 928 * S
+    tw = W - (x0 * 2)  # Lebar area tabel = 888 * S
+    # Total lebar kolom = 876 * S (sisakan 12 * S ruang aman di sisi kanan)
+    col_widths = [72 * S, 240 * S, 76 * S, 68 * S, 68 * S, 84 * S, 84 * S, 86 * S, 98 * S]
     headers = ["POS", "TIM", "MAIN", "M", "K", "PF", "PA", "+/-", "POIN"]
 
     draw.rounded_rectangle([tx, ty, tx + tw, ty + th_h], radius=14 * S, fill=(30, 58, 138, 255))
