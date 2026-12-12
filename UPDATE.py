@@ -31,8 +31,8 @@ PESAN_DELAY = "⚠️ INFO LAPANGAN: Pertandingan ditunda sementara karena hujan
 # --- C. DATA KATEGORI PUTRI (3 TIM -> 3 GAME GRUP + SEMIFINAL + FINAL = 5 GAME) ---
 DATA_PI = {
     "TIM_1": "FEB",
-    "TIM_2": "FIKS",
-    "TIM_3": "Penjas",
+    "TIM_2": "CELSI",
+    "TIM_3": "DEF BASKETBALL",
 
     # Penyisihan Grup sesuai urutan Jadwal (Isi [0, 0] jika belum main)
     "G1": [0, 0],  # Game 1 (PI): FEB vs FIKS
@@ -47,14 +47,14 @@ DATA_PI = {
 # --- D. DATA KATEGORI PUTRA (6 TIM -> 2 GRUP @3 TIM + SEMIFINAL + FINAL) ---
 DATA_PA = {
     # 3 Tim Grup A
-    "A1": "FIKS",
-    "A2": "FTIK",
-    "A3": "Penjas A",
+    "A1": "JAYA (FIKS)",
+    "A2": "FAKULTAS TEKNIK DAN ILMU KOMPUTER",
+    "A3": "DFB CLUB",
 
     # 3 Tim Grup B
-    "B1": "Penjas B",
-    "B2": "FEB",
-    "B3": "Penjas C",
+    "B1": "ABC DEMONG",
+    "B2": "BEM FEB HIHUW",
+    "B3": "TITUT MAYAK",
 
     # Penyisihan Grup A sesuai urutan Jadwal
     "GA1": [0, 0],  # Game 1 (A | PA): FIKS vs FTIK
