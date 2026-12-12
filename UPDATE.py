@@ -53,7 +53,7 @@ DATA_PA = {
 
     # 3 Tim Grup B
     "B1": "ABC DEMONG",
-    "B2": "BEM FEB HIHUW",
+    "B2": "BEM SEMOGA BERKAH",
     "B3": "TITUT MAYAK",
 
     # Penyisihan Grup A sesuai urutan Jadwal
