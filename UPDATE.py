@@ -1,9 +1,10 @@
 import io
 import os
+import urllib.request
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 # ==============================================================================
 # 1. KONFIGURASI HALAMAN
@@ -285,7 +286,7 @@ def load_jadwal_pertandingan(csv_url):
         return {}, str(e)
 
 # ==============================================================================
-# 5. FUNGSI PERHITUNGAN KLASEMEN, EXPORT GAMBAR PNG & RENDER UI
+# 5. FUNGSI PERHITUNGAN KLASEMEN, EXPORT GAMBAR PNGHD & RENDER UI
 # ==============================================================================
 def hitung_klasemen_3_tim(teams, matches):
     stats = {
@@ -325,80 +326,166 @@ def hitung_klasemen_3_tim(teams, matches):
     is_finished = (completed_games == len(matches))
     return df, is_finished
 
+@st.cache_resource
+def get_montserrat_fonts():
+    """Mengunduh font Montserrat asli sekali saja agar tipografi gambar tajam & modern"""
+    os.makedirs("/tmp/nibc_fonts", exist_ok=True)
+    font_urls = {
+        "regular": (
+            "/tmp/nibc_fonts/Montserrat-SemiBold.ttf",
+            "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
+        ),
+        "bold": (
+            "/tmp/nibc_fonts/Montserrat-Bold.ttf",
+            "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Bold.ttf"
+        ),
+        "extrabold": (
+            "/tmp/nibc_fonts/Montserrat-ExtraBold.ttf",
+            "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-ExtraBold.ttf"
+        ),
+        "medium": (
+            "/tmp/nibc_fonts/Montserrat-Medium.ttf",
+            "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Medium.ttf"
+        ),
+    }
+    paths = {}
+    for key, (local_path, url) in font_urls.items():
+        if not os.path.exists(local_path):
+            try:
+                urllib.request.urlretrieve(url, local_path)
+            except Exception:
+                pass
+        if os.path.exists(local_path) and os.path.getsize(local_path) > 10000:
+            paths[key] = local_path
+        else:
+            fallback_b = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+            fallback_r = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+            paths[key] = fallback_b if key in ["bold", "extrabold"] else fallback_r
+    return paths
+
 def buat_gambar_klasemen(df, judul, mode="putra"):
-    """Membuat gambar PNG bersih berisi hanya kartu tabel klasemen NIBC 2026"""
-    def load_font(size, bold=False):
-        paths = [
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-        ]
-        for p in paths:
-            if os.path.exists(p):
-                return ImageFont.truetype(p, size)
-        return ImageFont.load_default()
+    """Membuat gambar PNG 2x Retina Anti-Aliased bergaya NIBC 2026"""
+    S = 2  # Faktor supersampling 2x agar semua sudut & teks mulus tanpa bergerigi
+    fonts = get_montserrat_fonts()
 
-    f_title = load_font(28, bold=True)
-    f_sub = load_font(15, bold=False)
-    f_head = load_font(16, bold=True)
-    f_cell = load_font(17, bold=False)
-    f_cell_b = load_font(17, bold=True)
-    f_foot = load_font(14, bold=False)
+    f_badge_top = ImageFont.truetype(fonts["extrabold"], 12 * S)
+    f_title = ImageFont.truetype(fonts["extrabold"], 30 * S)
+    f_sub = ImageFont.truetype(fonts["medium"], 14 * S)
+    f_th = ImageFont.truetype(fonts["bold"], 13 * S)
+    f_team = ImageFont.truetype(fonts["extrabold"], 17 * S)
+    f_num = ImageFont.truetype(fonts["medium"], 16 * S)
+    f_num_b = ImageFont.truetype(fonts["bold"], 16 * S)
+    f_poin = ImageFont.truetype(fonts["extrabold"], 17 * S)
+    f_foot = ImageFont.truetype(fonts["medium"], 13 * S)
 
-    # Ukuran kanvas resolusi tinggi (1000px lebar)
-    W = 1000
-    pad = 44
-    header_h = 115
-    th_h = 52
-    row_h = 56
-    footer_h = 58
-    H = pad + header_h + th_h + (len(df) * row_h) + footer_h + pad
+    W = 1040 * S
+    outer_pad = 36 * S
+    inner_pad = 40 * S
+    header_h = 128 * S
+    th_h = 46 * S
+    row_h = 64 * S
+    footer_h = 56 * S
+    H = (outer_pad * 2) + (inner_pad * 2) + header_h + th_h + (len(df) * row_h) + footer_h
 
-    img = Image.new("RGB", (W, H), "#F7F9FF")
-    draw = ImageDraw.Draw(img)
+    # 1. Latar Belakang Gradasi Lembut Biru & Kuning khas NIBC 2026
+    bg = Image.new("RGBA", (W, H), (244, 247, 255, 255))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gdraw = ImageDraw.Draw(glow)
+    gdraw.ellipse([-120 * S, -140 * S, 460 * S, 360 * S], fill=(195, 218, 255, 190))
+    gdraw.ellipse([W - 440 * S, -100 * S, W + 140 * S, 380 * S], fill=(254, 240, 165, 180))
+    gdraw.ellipse([260 * S, H - 260 * S, 820 * S, H + 160 * S], fill=(212, 227, 255, 170))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=75 * S))
+    bg = Image.alpha_composite(bg, glow)
 
-    # Kartu utama putih dengan tepi biru lembut
-    card_box = [20, 20, W - 20, H - 20]
-    draw.rounded_rectangle(card_box, radius=24, fill="#FFFFFF", outline="#CBD5E1", width=2)
+    # 2. Efek Bayangan (Soft Drop Shadow) di bawah Kartu Utama
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow)
+    card_rect = [outer_pad, outer_pad, W - outer_pad, H - outer_pad]
+    sdraw.rounded_rectangle(
+        [card_rect[0], card_rect[1] + 10 * S, card_rect[2], card_rect[3] + 10 * S],
+        radius=26 * S,
+        fill=(30, 58, 138, 34)
+    )
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=18 * S))
+    bg = Image.alpha_composite(bg, shadow)
 
-    # Judul & garis aksen kuning NIBC 2026
-    draw.text((pad, pad), f"NIBC 2026 · {judul.upper()}", fill="#1E3A8A", font=f_title)
-    draw.rounded_rectangle([pad, pad + 42, pad + 72, pad + 49], radius=4, fill="#FACC15")
-    draw.text((pad, pad + 60), "Nusantara Internal Basketball Championship · UNP Kediri", fill="#55607A", font=f_sub)
+    # 3. Kartu Utama Putih Bersih
+    card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(card_layer)
+    draw.rounded_rectangle(
+        card_rect,
+        radius=26 * S,
+        fill=(255, 255, 255, 248),
+        outline=(219, 228, 248, 255),
+        width=2 * S
+    )
 
-    # Koordinat kolom tabel
-    table_x = pad
-    table_y = pad + header_h
-    table_w = W - (pad * 2)
-    col_widths = [65, 295, 75, 70, 70, 85, 85, 85, 82]  # Total = 912px
-    headers = ["#", "TIM", "MAIN", "M", "K", "PF", "PA", "+/-", "POIN"]
+    x0 = outer_pad + inner_pad
+    y0 = outer_pad + inner_pad
 
-    # Header Tabel (Biru Navy)
-    draw.rounded_rectangle([table_x, table_y, table_x + table_w, table_y + th_h], radius=12, fill="#1E3A8A")
-    cx = table_x
+    # Pill Tag "OFFICIAL STANDINGS" di atas judul
+    pill_w = 185 * S
+    pill_h = 26 * S
+    draw.rounded_rectangle([x0, y0, x0 + pill_w, y0 + pill_h], radius=13 * S, fill=(239, 246, 255, 255))
+    draw.text((x0 + 14 * S, y0 + 6 * S), "OFFICIAL STANDINGS", fill=(29, 78, 216, 255), font=f_badge_top)
+
+    # Judul Utama & Aksen Garis Kuning
+    draw.text((x0, y0 + 36 * S), judul.upper(), fill=(30, 58, 138, 255), font=f_title)
+    draw.rounded_rectangle([x0, y0 + 78 * S, x0 + 68 * S, y0 + 85 * S], radius=4 * S, fill=(250, 204, 21, 255))
+    draw.text((x0, y0 + 95 * S), "NIBC 2026 · Nusantara Internal Basketball Championship · UNP Kediri", fill=(85, 96, 122, 255), font=f_sub)
+
+    # 4. Header Tabel (Biru Navy Modern)
+    tx = x0
+    ty = y0 + header_h
+    tw = W - (x0 * 2)
+    col_widths = [72 * S, 296 * S, 76 * S, 68 * S, 68 * S, 84 * S, 84 * S, 86 * S, 94 * S]  # Total = 928 * S
+    headers = ["POS", "TIM", "MAIN", "M", "K", "PF", "PA", "+/-", "POIN"]
+
+    draw.rounded_rectangle([tx, ty, tx + tw, ty + th_h], radius=14 * S, fill=(30, 58, 138, 255))
+    cx = tx
     for idx, h_text in enumerate(headers):
         cw = col_widths[idx]
         if idx == 1:
-            draw.text((cx + 16, table_y + 16), h_text, fill="#FFFFFF", font=f_head)
+            draw.text((cx + 16 * S, ty + 15 * S), h_text, fill=(255, 255, 255, 255), font=f_th)
         else:
-            bbox = draw.textbbox((0, 0), h_text, font=f_head)
-            tw = bbox[2] - bbox[0]
-            draw.text((cx + (cw - tw) / 2, table_y + 16), h_text, fill="#FFFFFF", font=f_head)
+            bbox = draw.textbbox((0, 0), h_text, font=f_th)
+            text_w = bbox[2] - bbox[0]
+            draw.text((cx + (cw - text_w) / 2, ty + 15 * S), h_text, fill=(255, 255, 255, 255), font=f_th)
         cx += cw
 
-    # Baris Data Klasemen
+    # 5. Baris Data Tim (Setiap baris berbentuk kartu pill lembut agar terlihat modern)
     for r_idx, row in df.iterrows():
-        ry = table_y + th_h + (r_idx * row_h)
+        ry = ty + th_h + (8 * S) + (r_idx * row_h)
+        box_h = row_h - (8 * S)
         pos = int(row["Pos"])
 
-        # Warna highlight baris lolos sesuai tema NIBC 2026
         if mode == "putra":
-            bg_color = "#FEF9C3" if pos in [1, 2] else "#FFFFFF"
+            if pos in [1, 2]:
+                row_fill = (254, 249, 195, 255)
+                row_outline = (250, 204, 21, 180)
+                badge_bg = (250, 204, 21, 255)
+                badge_fg = (20, 33, 61, 255)
+            else:
+                row_fill = (248, 250, 252, 255)
+                row_outline = (226, 232, 240, 255)
+                badge_bg = (226, 232, 240, 255)
+                badge_fg = (71, 85, 105, 255)
         else:
-            bg_color = "#FEF9C3" if pos == 1 else "#EFF6FF"
+            if pos == 1:
+                row_fill = (254, 249, 195, 255)
+                row_outline = (250, 204, 21, 180)
+                badge_bg = (250, 204, 21, 255)
+                badge_fg = (20, 33, 61, 255)
+            else:
+                row_fill = (239, 246, 255, 255)
+                row_outline = (191, 219, 254, 255)
+                badge_bg = (29, 78, 216, 255)
+                badge_fg = (255, 255, 255, 255)
 
-        draw.rectangle([table_x, ry, table_x + table_w, ry + row_h], fill=bg_color)
-        draw.line([table_x, ry + row_h, table_x + table_w, ry + row_h], fill="#E2E8F0", width=1)
+        draw.rounded_rectangle([tx, ry, tx + tw, ry + box_h], radius=14 * S, fill=row_fill, outline=row_outline, width=1 * S)
 
+        diff_val = int(row["+/-"])
+        diff_str = f"+{diff_val}" if diff_val > 0 else str(diff_val)
         vals = [
             str(pos),
             str(row["Tim"]),
@@ -407,35 +494,62 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
             str(row["K"]),
             str(row["PF"]),
             str(row["PA"]),
-            f"+{row['+/-']}" if int(row["+/-"]) > 0 else str(row["+/-"]),
+            diff_str,
             str(row["Poin"]),
         ]
 
-        cx = table_x
+        cx = tx
         for c_idx, val in enumerate(vals):
             cw = col_widths[c_idx]
-            is_bold = c_idx in [0, 1, 8]
-            font_use = f_cell_b if is_bold else f_cell
-            text_color = "#1D4ED8" if c_idx == 8 else "#14213D"
-
-            if c_idx == 1:
-                draw.text((cx + 16, ry + 18), val, fill=text_color, font=font_use)
+            if c_idx == 0:
+                # Badge Lingkaran Peringkat
+                r_rad = 16 * S
+                bx = cx + (cw / 2)
+                by = ry + (box_h / 2)
+                draw.ellipse([bx - r_rad, by - r_rad, bx + r_rad, by + r_rad], fill=badge_bg)
+                bbox = draw.textbbox((0, 0), val, font=f_num_b)
+                tw_t = bbox[2] - bbox[0]
+                th_t = bbox[3] - bbox[1]
+                draw.text((bx - tw_t / 2, by - th_t / 2 - 2 * S), val, fill=badge_fg, font=f_num_b)
+            elif c_idx == 1:
+                draw.text((cx + 16 * S, ry + 18 * S), val, fill=(20, 33, 61, 255), font=f_team)
+            elif c_idx == 8:
+                # Pill Biru untuk Total Poin
+                pw = 52 * S
+                ph = 32 * S
+                px = cx + (cw - pw) / 2
+                py = ry + (box_h - ph) / 2
+                draw.rounded_rectangle([px, py, px + pw, py + ph], radius=10 * S, fill=(29, 78, 216, 255))
+                bbox = draw.textbbox((0, 0), val, font=f_poin)
+                tw_t = bbox[2] - bbox[0]
+                th_t = bbox[3] - bbox[1]
+                draw.text((px + (pw - tw_t) / 2, py + (ph - th_t) / 2 - 2 * S), val, fill=(255, 255, 255, 255), font=f_poin)
             else:
+                font_use = f_num_b if c_idx == 7 else f_num
+                color_use = (22, 163, 74, 255) if (c_idx == 7 and diff_val > 0) else ((220, 38, 38, 255) if (c_idx == 7 and diff_val < 0) else (30, 41, 59, 255))
                 bbox = draw.textbbox((0, 0), val, font=font_use)
-                tw = bbox[2] - bbox[0]
-                draw.text((cx + (cw - tw) / 2, ry + 18), val, fill=text_color, font=font_use)
+                tw_t = bbox[2] - bbox[0]
+                draw.text((cx + (cw - tw_t) / 2, ry + 19 * S), val, fill=color_use, font=font_use)
             cx += cw
 
-    # Keterangan Bawah
-    foot_y = table_y + th_h + (len(df) * row_h) + 20
+    # 6. Keterangan Legenda di Bagian Bawah
+    foot_y = ty + th_h + (len(df) * row_h) + 22 * S
     if mode == "putra":
-        leg_text = "Kuning: Lolos Semifinal  •  Poin FIBA: Menang = 2, Kalah = 1, WO = 0"
+        dot_color = (250, 204, 21, 255)
+        leg_text = "Kuning: Lolos Semifinal   |   Poin FIBA: Menang = 2, Kalah = 1, WO = 0"
     else:
-        leg_text = "Kuning: Langsung Final  •  Biru: Semifinal  •  Poin FIBA: Menang = 2, Kalah = 1"
-    draw.text((pad, foot_y), leg_text, fill="#55607A", font=f_foot)
+        dot_color = (250, 204, 21, 255)
+        leg_text = "Kuning: Langsung Final   |   Biru: Semifinal   |   Poin FIBA: Menang = 2, Kalah = 1"
+
+    draw.ellipse([x0, foot_y + 3 * S, x0 + 12 * S, foot_y + 15 * S], fill=dot_color, outline=(202, 138, 4, 255), width=1 * S)
+    draw.text((x0 + 20 * S, foot_y), leg_text, fill=(85, 96, 122, 255), font=f_foot)
+
+    final_rgba = Image.alpha_composite(bg, card_layer).convert("RGB")
+    # Downscale sedikit dengan LANCZOS untuk ketajaman maksimal
+    final_img = final_rgba.resize((1300, int(H * (1300 / W))), Image.Resampling.LANCZOS)
 
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    final_img.save(buf, format="PNG", optimize=True)
     return buf.getvalue()
 
 def style_klasemen_table(df, mode="putra"):
