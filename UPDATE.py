@@ -47,7 +47,7 @@ DATA_PI = {
 # --- D. DATA KATEGORI PUTRA (6 TIM -> 2 GRUP @3 TIM + SEMIFINAL + FINAL) ---
 DATA_PA = {
     # 3 Tim Grup A
-    "A1": "JAYA (FIKS)",
+    "A1": "JAYA FIKS",
     "A2": "FTIK",
     "A3": "DFB CLUB",
 
