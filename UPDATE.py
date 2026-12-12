@@ -1,6 +1,9 @@
+import io
+import os
 import streamlit as st
 import streamlit.components.v1 as components
 import pandas as pd
+from PIL import Image, ImageDraw, ImageFont
 
 # ==============================================================================
 # 1. KONFIGURASI HALAMAN
@@ -68,7 +71,6 @@ DATA_PA = {
     "FINAL": [0, 0],  # Final PA: Win SF1 vs Win SF2
 }
 
-# Tanpa parameter &gid= agar otomatis membaca sheet pertama apa pun nomor gid-nya
 GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv"
 
 # ==============================================================================
@@ -188,6 +190,21 @@ h2, h3, h4 {
     box-shadow: 0 6px 20px rgba(30, 58, 138, 0.05) !important;
 }
 
+/* Styling tombol download PNG */
+[data-testid="stDownloadButton"] button {
+    background-color: #1D4ED8 !important;
+    color: #FFFFFF !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    border: none !important;
+    padding: 6px 16px !important;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22) !important;
+}
+[data-testid="stDownloadButton"] button:hover {
+    background-color: #1E3A8A !important;
+}
+
 .match-card {
     background: rgba(255, 255, 255, 0.92);
     border: 1px solid rgba(30, 58, 138, 0.14);
@@ -268,7 +285,7 @@ def load_jadwal_pertandingan(csv_url):
         return {}, str(e)
 
 # ==============================================================================
-# 5. FUNGSI PERHITUNGAN KLASEMEN & RENDER UI
+# 5. FUNGSI PERHITUNGAN KLASEMEN, EXPORT GAMBAR PNG & RENDER UI
 # ==============================================================================
 def hitung_klasemen_3_tim(teams, matches):
     stats = {
@@ -307,6 +324,119 @@ def hitung_klasemen_3_tim(teams, matches):
     df.insert(0, "Pos", [1, 2, 3])
     is_finished = (completed_games == len(matches))
     return df, is_finished
+
+def buat_gambar_klasemen(df, judul, mode="putra"):
+    """Membuat gambar PNG bersih berisi hanya kartu tabel klasemen NIBC 2026"""
+    def load_font(size, bold=False):
+        paths = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        ]
+        for p in paths:
+            if os.path.exists(p):
+                return ImageFont.truetype(p, size)
+        return ImageFont.load_default()
+
+    f_title = load_font(28, bold=True)
+    f_sub = load_font(15, bold=False)
+    f_head = load_font(16, bold=True)
+    f_cell = load_font(17, bold=False)
+    f_cell_b = load_font(17, bold=True)
+    f_foot = load_font(14, bold=False)
+
+    # Ukuran kanvas resolusi tinggi (1000px lebar)
+    W = 1000
+    pad = 44
+    header_h = 115
+    th_h = 52
+    row_h = 56
+    footer_h = 58
+    H = pad + header_h + th_h + (len(df) * row_h) + footer_h + pad
+
+    img = Image.new("RGB", (W, H), "#F7F9FF")
+    draw = ImageDraw.Draw(img)
+
+    # Kartu utama putih dengan tepi biru lembut
+    card_box = [20, 20, W - 20, H - 20]
+    draw.rounded_rectangle(card_box, radius=24, fill="#FFFFFF", outline="#CBD5E1", width=2)
+
+    # Judul & garis aksen kuning NIBC 2026
+    draw.text((pad, pad), f"NIBC 2026 · {judul.upper()}", fill="#1E3A8A", font=f_title)
+    draw.rounded_rectangle([pad, pad + 42, pad + 72, pad + 49], radius=4, fill="#FACC15")
+    draw.text((pad, pad + 60), "Nusantara Internal Basketball Championship · UNP Kediri", fill="#55607A", font=f_sub)
+
+    # Koordinat kolom tabel
+    table_x = pad
+    table_y = pad + header_h
+    table_w = W - (pad * 2)
+    col_widths = [65, 295, 75, 70, 70, 85, 85, 85, 82]  # Total = 912px
+    headers = ["#", "TIM", "MAIN", "M", "K", "PF", "PA", "+/-", "POIN"]
+
+    # Header Tabel (Biru Navy)
+    draw.rounded_rectangle([table_x, table_y, table_x + table_w, table_y + th_h], radius=12, fill="#1E3A8A")
+    cx = table_x
+    for idx, h_text in enumerate(headers):
+        cw = col_widths[idx]
+        if idx == 1:
+            draw.text((cx + 16, table_y + 16), h_text, fill="#FFFFFF", font=f_head)
+        else:
+            bbox = draw.textbbox((0, 0), h_text, font=f_head)
+            tw = bbox[2] - bbox[0]
+            draw.text((cx + (cw - tw) / 2, table_y + 16), h_text, fill="#FFFFFF", font=f_head)
+        cx += cw
+
+    # Baris Data Klasemen
+    for r_idx, row in df.iterrows():
+        ry = table_y + th_h + (r_idx * row_h)
+        pos = int(row["Pos"])
+
+        # Warna highlight baris lolos sesuai tema NIBC 2026
+        if mode == "putra":
+            bg_color = "#FEF9C3" if pos in [1, 2] else "#FFFFFF"
+        else:
+            bg_color = "#FEF9C3" if pos == 1 else "#EFF6FF"
+
+        draw.rectangle([table_x, ry, table_x + table_w, ry + row_h], fill=bg_color)
+        draw.line([table_x, ry + row_h, table_x + table_w, ry + row_h], fill="#E2E8F0", width=1)
+
+        vals = [
+            str(pos),
+            str(row["Tim"]),
+            str(row["Main"]),
+            str(row["M"]),
+            str(row["K"]),
+            str(row["PF"]),
+            str(row["PA"]),
+            f"+{row['+/-']}" if int(row["+/-"]) > 0 else str(row["+/-"]),
+            str(row["Poin"]),
+        ]
+
+        cx = table_x
+        for c_idx, val in enumerate(vals):
+            cw = col_widths[c_idx]
+            is_bold = c_idx in [0, 1, 8]
+            font_use = f_cell_b if is_bold else f_cell
+            text_color = "#1D4ED8" if c_idx == 8 else "#14213D"
+
+            if c_idx == 1:
+                draw.text((cx + 16, ry + 18), val, fill=text_color, font=font_use)
+            else:
+                bbox = draw.textbbox((0, 0), val, font=font_use)
+                tw = bbox[2] - bbox[0]
+                draw.text((cx + (cw - tw) / 2, ry + 18), val, fill=text_color, font=font_use)
+            cx += cw
+
+    # Keterangan Bawah
+    foot_y = table_y + th_h + (len(df) * row_h) + 20
+    if mode == "putra":
+        leg_text = "Kuning: Lolos Semifinal  •  Poin FIBA: Menang = 2, Kalah = 1, WO = 0"
+    else:
+        leg_text = "Kuning: Langsung Final  •  Biru: Semifinal  •  Poin FIBA: Menang = 2, Kalah = 1"
+    draw.text((pad, foot_y), leg_text, fill="#55607A", font=f_foot)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
 
 def style_klasemen_table(df, mode="putra"):
     def highlight_rows(row):
@@ -523,6 +653,13 @@ with tab_klasemen:
             st.markdown("#### 📊 Klasemen Penyisihan Putri")
             st.dataframe(style_klasemen_table(df_pi, mode="putri"), use_container_width=True, hide_index=True)
             st.caption("🟡 **Kuning:** Langsung Final · 🔵 **Biru:** Semifinal · Poin FIBA: Menang 2, Kalah 1.")
+            st.download_button(
+                label="📸 Unduh Gambar Klasemen Putri (PNG)",
+                data=buat_gambar_klasemen(df_pi, "Klasemen Kategori Putri", mode="putri"),
+                file_name="NIBC2026_Klasemen_Putri.png",
+                mime="image/png",
+                key="dl_klasemen_pi"
+            )
 
         with col_h:
             st.markdown("#### 📋 Hasil Penyisihan (Game 1–3)")
@@ -588,6 +725,13 @@ with tab_klasemen:
         with col_ga:
             st.markdown("#### 📊 Klasemen Grup A")
             st.dataframe(style_klasemen_table(df_ga, mode="putra"), use_container_width=True, hide_index=True)
+            st.download_button(
+                label="📸 Unduh Gambar Grup A (PNG)",
+                data=buat_gambar_klasemen(df_ga, "Klasemen Grup A · Putra", mode="putra"),
+                file_name="NIBC2026_Klasemen_Grup_A.png",
+                mime="image/png",
+                key="dl_klasemen_ga"
+            )
             with st.expander("Lihat Skor Pertandingan Grup A", expanded=True):
                 st.markdown(
                     match_card_html("GAME 1 (A | PA)", DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]) + "<br>" +
@@ -599,6 +743,13 @@ with tab_klasemen:
         with col_gb:
             st.markdown("#### 📊 Klasemen Grup B")
             st.dataframe(style_klasemen_table(df_gb, mode="putra"), use_container_width=True, hide_index=True)
+            st.download_button(
+                label="📸 Unduh Gambar Grup B (PNG)",
+                data=buat_gambar_klasemen(df_gb, "Klasemen Grup B · Putra", mode="putra"),
+                file_name="NIBC2026_Klasemen_Grup_B.png",
+                mime="image/png",
+                key="dl_klasemen_gb"
+            )
             with st.expander("Lihat Skor Pertandingan Grup B", expanded=True):
                 st.markdown(
                     match_card_html("GAME 1 (B | PA)", DATA_PA["B1"], DATA_PA["GB1"][0], DATA_PA["B2"], DATA_PA["GB1"][1]) + "<br>" +
