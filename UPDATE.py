@@ -96,7 +96,7 @@ DATA_PA = {
 GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv"
 
 # ==============================================================================
-# 3. STYLING TEMA NIBC 2026 (LOCK LIGHT GLASSMORPHISM • BIRU NAVY & KUNING AKSEN)
+# 3. STYLING TEMA NIBC 2026 (LOCK LIGHT GLASSMORPHISM & MOBILE FRIENDLY)
 # ==============================================================================
 st.markdown("""
 <style>
@@ -123,21 +123,27 @@ st.markdown("""
         #F7F9FF !important;
     background-attachment: fixed !important;
     color: #14213D !important;
-    font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
 }
 
-html, body, [class*="css"], p, span, label, div {
+/* Terapkan Montserrat hanya ke teks umum, JANGAN timpa font ikon bawaan Streamlit */
+html, body, .stApp, p, label, h1, h2, h3, h4, button, input, td, th {
     font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
 }
+[data-testid="stIconMaterial"], .material-symbols-rounded, .material-icons {
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+}
 
+/* Beri jarak atas yang cukup & latar blur pada header agar tombol Share tidak menimpa konten di HP */
 .block-container {
-    padding-top: 1.5rem !important;
+    padding-top: 3.6rem !important;
     padding-bottom: 2.5rem !important;
     max-width: 1120px !important;
 }
 
 header[data-testid="stHeader"] {
-    background: transparent !important;
+    background: rgba(247, 249, 255, 0.85) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
 }
 
 [data-testid="collapsedControl"] {
@@ -227,7 +233,7 @@ h1, h2, h3, h4 {
     border-radius: 16px !important;
     box-shadow: 0 6px 20px rgba(30, 58, 138, 0.05) !important;
 }
-[data-testid="stExpander"] summary, [data-testid="stExpander"] summary span {
+[data-testid="stExpander"] summary p {
     color: #1E3A8A !important;
     font-weight: 700 !important;
 }
@@ -376,10 +382,6 @@ def get_montserrat_fonts():
     """Mengunduh font Montserrat asli sekali saja agar tipografi gambar tajam & modern"""
     os.makedirs("/tmp/nibc_fonts", exist_ok=True)
     font_urls = {
-        "regular": (
-            "/tmp/nibc_fonts/Montserrat-SemiBold.ttf",
-            "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf"
-        ),
         "bold": (
             "/tmp/nibc_fonts/Montserrat-Bold.ttf",
             "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Bold.ttf"
