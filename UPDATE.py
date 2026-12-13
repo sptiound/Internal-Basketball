@@ -16,6 +16,27 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+# Paksa browser & cache Streamlit pengunjung baru/lama ke Light Mode
+components.html(
+    """
+    <script>
+    try {
+        const parentDoc = window.parent.document;
+        parentDoc.documentElement.style.colorScheme = 'light';
+        parentDoc.documentElement.setAttribute('data-theme', 'light');
+        for (let i = 0; i < window.parent.localStorage.length; i++) {
+            const key = window.parent.localStorage.key(i);
+            if (key && key.toLowerCase().includes('theme')) {
+                window.parent.localStorage.removeItem(key);
+            }
+        }
+    } catch (e) {}
+    </script>
+    """,
+    height=0,
+    width=0
+)
+
 # ==============================================================================
 # 2. PANEL KONTROL PANITIA (EDIT BAGIAN INI DI GITHUB SAAT HARI H)
 # ==============================================================================
@@ -35,9 +56,9 @@ DATA_PI = {
     "TIM_3": "DEF BASKETBALL",
 
     # Penyisihan Grup sesuai urutan Jadwal (Isi [0, 0] jika belum main)
-    "G1": [0, 0],  # Game 1 (PI): FEB vs FIKS
-    "G2": [0, 0],  # Game 2 (PI): FIKS vs Penjas
-    "G3": [0, 0],  # Game 3 (PI): FEB vs Penjas
+    "G1": [0, 0],  # Game 1 (PI): FEB vs CELSI
+    "G2": [0, 0],  # Game 2 (PI): CELSI vs DEF BASKETBALL
+    "G3": [0, 0],  # Game 3 (PI): FEB vs DEF BASKETBALL
 
     # Babak Lanjutan (2 Game)
     "SF": [0, 0],     # Semifinal PI: Rank 2 Grup vs Rank 3 Grup
@@ -57,14 +78,14 @@ DATA_PA = {
     "B3": "TITUT MAYAK",
 
     # Penyisihan Grup A sesuai urutan Jadwal
-    "GA1": [0, 0],  # Game 1 (A | PA): FIKS vs FTIK
-    "GA2": [0, 0],  # Game 2 (A | PA): Penjas A vs FIKS
-    "GA3": [0, 0],  # Game 3 (A | PA): Penjas A vs FTIK
+    "GA1": [0, 0],  # Game 1 (A | PA): JAYA FIKS vs FTIK
+    "GA2": [0, 0],  # Game 2 (A | PA): DFB CLUB vs JAYA FIKS
+    "GA3": [0, 0],  # Game 3 (A | PA): DFB CLUB vs FTIK
 
     # Penyisihan Grup B sesuai urutan Jadwal
-    "GB1": [0, 0],  # Game 1 (B | PA): Penjas B vs FEB
-    "GB2": [0, 0],  # Game 2 (B | PA): Penjas B vs Penjas C
-    "GB3": [0, 0],  # Game 3 (B | PA): FEB vs Penjas C
+    "GB1": [0, 0],  # Game 1 (B | PA): ABC DEMONG vs BEM FEB
+    "GB2": [0, 0],  # Game 2 (B | PA): ABC DEMONG vs TITUT MAYAK
+    "GB3": [0, 0],  # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
 
     # Babak Knockout
     "SF1": [0, 0],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
@@ -75,37 +96,38 @@ DATA_PA = {
 GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv"
 
 # ==============================================================================
-# 3. STYLING TEMA NIBC 2026 (LIGHT GLASSMORPHISM • BIRU NAVY & KUNING AKSEN)
+# 3. STYLING TEMA NIBC 2026 (LOCK LIGHT GLASSMORPHISM • BIRU NAVY & KUNING AKSEN)
 # ==============================================================================
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap');
 
-:root {
+:root, html, body {
+    color-scheme: light !important;
     --ink: #14213D;
     --mut: #55607A;
     --bl: #1E3A8A;
     --bl2: #1D4ED8;
     --ye: #FACC15;
-    --glass: rgba(255, 255, 255, 0.72);
-    --gl: rgba(255, 255, 255, 0.85);
+    --glass: rgba(255, 255, 255, 0.78);
+    --gl: rgba(255, 255, 255, 0.90);
     --line: rgba(30, 58, 138, 0.14);
 }
 
-[data-testid="stAppViewContainer"], .stApp {
+[data-testid="stAppViewContainer"], .stApp, [data-testid="stMain"] {
+    color-scheme: light !important;
     background:
         radial-gradient(42rem 30rem at 8% 0%, #CFE0FF 0%, transparent 60%),
         radial-gradient(36rem 28rem at 95% 12%, #FFF0A8 0%, transparent 60%),
         radial-gradient(42rem 30rem at 60% 100%, #DCE7FF 0%, transparent 60%),
         #F7F9FF !important;
     background-attachment: fixed !important;
-    color: var(--ink) !important;
+    color: #14213D !important;
     font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
 }
 
-html, body, [class*="css"] {
+html, body, [class*="css"], p, span, label, div {
     font-family: 'Montserrat', 'Segoe UI', sans-serif !important;
-    color: var(--ink);
 }
 
 .block-container {
@@ -136,7 +158,7 @@ header[data-testid="stHeader"] {
     margin: 0;
     font-size: 32px;
     font-weight: 800;
-    color: #1E3A8A;
+    color: #1E3A8A !important;
     line-height: 1.15;
     letter-spacing: -0.5px;
 }
@@ -148,19 +170,34 @@ header[data-testid="stHeader"] {
     margin: 10px 0 10px 0;
 }
 .nibc-sub {
-    color: #55607A;
+    color: #55607A !important;
     font-size: 14px;
     font-weight: 600;
     margin: 0;
 }
 
-h2, h3, h4 {
+h1, h2, h3, h4 {
     color: #1E3A8A !important;
     font-weight: 800 !important;
 }
 
+[data-testid="stCaptionContainer"], .stCaption {
+    color: #55607A !important;
+}
+
+[data-testid="stAlert"] {
+    background-color: rgba(239, 246, 255, 0.92) !important;
+    color: #1E3A8A !important;
+    border: 1px solid rgba(29, 78, 216, 0.2) !important;
+    border-radius: 14px !important;
+}
+[data-testid="stAlert"] p {
+    color: #1E3A8A !important;
+    font-weight: 600 !important;
+}
+
 .stTabs [data-baseweb="tab-list"] {
-    background: rgba(30, 58, 138, 0.07);
+    background: rgba(30, 58, 138, 0.08) !important;
     border-radius: 999px;
     padding: 4px;
     gap: 4px;
@@ -185,10 +222,14 @@ h2, h3, h4 {
 }
 
 [data-testid="stExpander"] {
-    background: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
     border: 1px solid rgba(30, 58, 138, 0.12) !important;
     border-radius: 16px !important;
     box-shadow: 0 6px 20px rgba(30, 58, 138, 0.05) !important;
+}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary span {
+    color: #1E3A8A !important;
+    font-weight: 700 !important;
 }
 
 /* Styling tombol download PNG */
@@ -202,17 +243,21 @@ h2, h3, h4 {
     padding: 6px 16px !important;
     box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22) !important;
 }
+[data-testid="stDownloadButton"] button span,
+[data-testid="stDownloadButton"] button p {
+    color: #FFFFFF !important;
+}
 [data-testid="stDownloadButton"] button:hover {
     background-color: #1E3A8A !important;
 }
 
 .match-card {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.95);
     border: 1px solid rgba(30, 58, 138, 0.14);
     border-left: 4px solid #1D4ED8;
     border-radius: 12px;
     padding: 10px 14px;
-    color: #14213D;
+    color: #14213D !important;
     box-shadow: 0 4px 14px rgba(30, 58, 138, 0.06);
 }
 .match-card.putri {
@@ -221,7 +266,7 @@ h2, h3, h4 {
 .match-header {
     font-size: 11px;
     font-weight: 700;
-    color: #55607A;
+    color: #55607A !important;
     margin-bottom: 6px;
     border-bottom: 1px solid rgba(30, 58, 138, 0.10);
     padding-bottom: 4px;
@@ -234,15 +279,15 @@ h2, h3, h4 {
     padding: 3px 0;
     font-size: 13px;
     font-weight: 600;
-    color: #14213D;
+    color: #14213D !important;
 }
 .team-score {
     font-weight: 800;
-    color: #1D4ED8;
+    color: #1D4ED8 !important;
 }
 .winner {
     font-weight: 800;
-    color: #1E3A8A;
+    color: #1E3A8A !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -286,7 +331,7 @@ def load_jadwal_pertandingan(csv_url):
         return {}, str(e)
 
 # ==============================================================================
-# 5. FUNGSI PERHITUNGAN KLASEMEN, EXPORT GAMBAR PNGHD & RENDER UI
+# 5. FUNGSI PERHITUNGAN KLASEMEN, EXPORT GAMBAR PNG HD & RENDER UI
 # ==============================================================================
 def hitung_klasemen_3_tim(teams, matches):
     stats = {
@@ -365,7 +410,7 @@ def get_montserrat_fonts():
 
 def buat_gambar_klasemen(df, judul, mode="putra"):
     """Membuat gambar PNG 2x Retina Anti-Aliased bergaya NIBC 2026"""
-    S = 2  # Faktor supersampling 2x agar semua sudut & teks mulus tanpa bergerigi
+    S = 2
     fonts = get_montserrat_fonts()
 
     f_badge_top = ImageFont.truetype(fonts["extrabold"], 12 * S)
@@ -423,7 +468,7 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
     x0 = outer_pad + inner_pad
     y0 = outer_pad + inner_pad
 
-    # Pill Tag "OFFICIAL STANDINGS" di atas judul
+    # Pill Tag "OFFICIAL STANDINGS"
     pill_w = 185 * S
     pill_h = 26 * S
     draw.rounded_rectangle([x0, y0, x0 + pill_w, y0 + pill_h], radius=13 * S, fill=(239, 246, 255, 255))
@@ -437,8 +482,7 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
     # 4. Header Tabel (Biru Navy Modern)
     tx = x0
     ty = y0 + header_h
-    tw = W - (x0 * 2)  # Lebar area tabel = 888 * S
-    # Total lebar kolom = 876 * S (sisakan 12 * S ruang aman di sisi kanan)
+    tw = W - (x0 * 2)
     col_widths = [72 * S, 240 * S, 76 * S, 68 * S, 68 * S, 84 * S, 84 * S, 86 * S, 98 * S]
     headers = ["POS", "TIM", "MAIN", "M", "K", "PF", "PA", "+/-", "POIN"]
 
@@ -454,7 +498,7 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
             draw.text((cx + (cw - text_w) / 2, ty + 15 * S), h_text, fill=(255, 255, 255, 255), font=f_th)
         cx += cw
 
-    # 5. Baris Data Tim (Setiap baris berbentuk kartu pill lembut agar terlihat modern)
+    # 5. Baris Data Tim
     for r_idx, row in df.iterrows():
         ry = ty + th_h + (8 * S) + (r_idx * row_h)
         box_h = row_h - (8 * S)
@@ -503,7 +547,6 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
         for c_idx, val in enumerate(vals):
             cw = col_widths[c_idx]
             if c_idx == 0:
-                # Badge Lingkaran Peringkat
                 r_rad = 16 * S
                 bx = cx + (cw / 2)
                 by = ry + (box_h / 2)
@@ -515,7 +558,6 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
             elif c_idx == 1:
                 draw.text((cx + 16 * S, ry + 18 * S), val, fill=(20, 33, 61, 255), font=f_team)
             elif c_idx == 8:
-                # Pill Biru untuk Total Poin
                 pw = 52 * S
                 ph = 32 * S
                 px = cx + (cw - pw) / 2
@@ -546,7 +588,6 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
     draw.text((x0 + 20 * S, foot_y), leg_text, fill=(85, 96, 122, 255), font=f_foot)
 
     final_rgba = Image.alpha_composite(bg, card_layer).convert("RGB")
-    # Downscale sedikit dengan LANCZOS untuk ketajaman maksimal
     final_img = final_rgba.resize((1300, int(H * (1300 / W))), Image.Resampling.LANCZOS)
 
     buf = io.BytesIO()
