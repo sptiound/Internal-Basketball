@@ -85,7 +85,7 @@ DATA_PA = {
     # Penyisihan Grup B sesuai urutan Jadwal
     "GB1": [16, 15],  # Game 1 (B | PA): ABC DEMONG vs BEM FEB
     "GB2": [0, 0],  # Game 2 (B | PA): ABC DEMONG vs TITUT MAYAK
-    "GB3": [0, 0],  # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
+    "GB3": [14, 5],  # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
 
     # Babak Knockout
     "SF1": [0, 0],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
