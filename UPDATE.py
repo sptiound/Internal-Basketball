@@ -78,7 +78,7 @@ DATA_PA = {
     "B3": "TITUT MAYAK",
 
     # Penyisihan Grup A sesuai urutan Jadwal
-    "GA1": [0, 0],  # Game 1 (A | PA): JAYA FIKS vs FTIK
+    "GA1": [28, 8],  # Game 1 (A | PA): JAYA FIKS vs FTIK
     "GA2": [0, 0],  # Game 2 (A | PA): DFB CLUB vs JAYA FIKS
     "GA3": [0, 0],  # Game 3 (A | PA): DFB CLUB vs FTIK
 
