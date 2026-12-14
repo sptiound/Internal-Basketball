@@ -83,7 +83,7 @@ DATA_PA = {
     "GA3": [0, 0],  # Game 3 (A | PA): DFB CLUB vs FTIK
 
     # Penyisihan Grup B sesuai urutan Jadwal
-    "GB1": [0, 0],  # Game 1 (B | PA): ABC DEMONG vs BEM FEB
+    "GB1": [16, 15],  # Game 1 (B | PA): ABC DEMONG vs BEM FEB
     "GB2": [0, 0],  # Game 2 (B | PA): ABC DEMONG vs TITUT MAYAK
     "GB3": [0, 0],  # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
 
