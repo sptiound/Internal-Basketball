@@ -568,4 +568,369 @@ def buat_gambar_klasemen(df, judul, mode="putra"):
     foot_y = ty + th_h + (len(df) * row_h) + 22 * S
     dot_color = (250, 204, 21, 255)
     if mode == "putra":
-        leg_text = "K
+        leg_text = "Kuning: Lolos Semifinal   |   Poin FIBA: Menang = 2, Kalah = 1, WO = 0"
+    else:
+        leg_text = "Kuning: Lolos Final   |   Poin FIBA: Menang = 2, Kalah = 1, WO = 0"
+
+    draw.ellipse([x0, foot_y + 3 * S, x0 + 12 * S, foot_y + 15 * S], fill=dot_color, outline=(202, 138, 4, 255), width=1 * S)
+    draw.text((x0 + 20 * S, foot_y), leg_text, fill=(85, 96, 122, 255), font=f_foot)
+
+    final_rgba = Image.alpha_composite(bg, card_layer).convert("RGB")
+    final_img = final_rgba.resize((1300, int(H * (1300 / W))), Image.Resampling.LANCZOS)
+
+    buf = io.BytesIO()
+    final_img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+def style_klasemen_table(df, mode="putra"):
+    def highlight_rows(row):
+        if row["Pos"] in [1, 2]:
+            return ["background-color: rgba(250, 204, 21, 0.24); color: #14213D; font-weight: 700;"] * len(row)
+        return ["background-color: #FFFFFF; color: #14213D;"] * len(row)
+
+    return df.style.apply(highlight_rows, axis=1)
+
+def match_card_html(title, t1, s1, t2, s2, is_putri=False):
+    w1 = "winner" if s1 > s2 else ""
+    w2 = "winner" if s2 > s1 else ""
+    extra_cls = "putri" if is_putri else ""
+    return (
+        f'<div class="match-card {extra_cls}">'
+        f'<div class="match-header">{title}</div>'
+        f'<div class="team-row {w1}"><span>{t1}</span><span class="team-score">{s1}</span></div>'
+        f'<div class="team-row {w2}"><span>{t2}</span><span class="team-score">{s2}</span></div>'
+        f'</div>'
+    )
+
+def render_knockout_html(cards_col1, gf_title, gf_t1, gf_s1, gf_t2, gf_s2, champion_text, is_direct_final=False):
+    w1_gf = "winner" if gf_s1 > gf_s2 else ""
+    w2_gf = "winner" if gf_s2 > gf_s1 else ""
+
+    if is_direct_final:
+        canvas_width = 340
+        canvas_height = 240
+        svg_lines = ""
+        left_content = ""
+        gf_left = 30
+        gf_top = 24
+        gf_width = 280
+    else:
+        canvas_width = 565
+        canvas_height = 295
+        svg_lines = """
+        <polyline points="230,82 265,82 265,132 296,132" fill="none" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+        <polyline points="230,208 265,208 265,168 296,168" fill="none" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+        """
+        left_content = f"""
+        <div style="position:absolute; left:10px; top:38px; width:220px; z-index:2;">{cards_col1[0]}</div>
+        <div style="position:absolute; left:10px; top:164px; width:220px; z-index:2;">{cards_col1[1]}</div>
+        """
+        gf_left = 300
+        gf_top = 62
+        gf_width = 250
+
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; }}
+        body {{ background: transparent; color: #14213D; }}
+        .scroll-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px 0; }}
+        .canvas {{
+            position: relative;
+            width: {canvas_width}px;
+            height: {canvas_height}px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(30, 58, 138, 0.12);
+            border-radius: 18px;
+        }}
+        .match-card {{
+            background: #FFFFFF;
+            border: 1px solid rgba(30, 58, 138, 0.14);
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 4px 14px rgba(30, 58, 138, 0.07);
+        }}
+        .match-header {{
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #55607A;
+            margin-bottom: 5px;
+            border-bottom: 1px solid rgba(30, 58, 138, 0.10);
+            padding-bottom: 4px;
+            text-transform: uppercase;
+        }}
+        .team-row {{
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: #14213D;
+            gap: 8px;
+        }}
+        .team-score {{
+            color: #1D4ED8;
+            font-weight: 800;
+        }}
+        .winner {{
+            color: #1E3A8A;
+        }}
+        .gf-box {{
+            position: absolute;
+            left: {gf_left}px;
+            top: {gf_top}px;
+            width: {gf_width}px;
+            z-index: 2;
+            background: #FFFBEA;
+            border: 2px solid #E8C33A;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 8px 22px rgba(232, 195, 58, 0.22);
+        }}
+        .champ {{
+            background: #1D4ED8;
+            color: #FFFFFF;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 13px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+        }}
+    </style>
+    </head>
+    <body>
+        <div class="scroll-wrap">
+            <div class="canvas">
+                <svg style="position:absolute; top:0; left:0; width:{canvas_width}px; height:{canvas_height}px; z-index:1;" viewBox="0 0 {canvas_width} {canvas_height}">
+                    <defs>
+                        <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+                        </marker>
+                    </defs>
+                    {svg_lines}
+                </svg>
+                {left_content}
+                <div class="gf-box">
+                    <div class="match-header" style="color:#9A7400; border-bottom-color: rgba(232, 195, 58, 0.4);">{gf_title}</div>
+                    <div class="team-row {w1_gf}"><span>{gf_t1}</span><span class="team-score">{gf_s1}</span></div>
+                    <div style="text-align:center; font-size:11px; color:#9A7400; margin:3px 0; font-weight:800;">VS</div>
+                    <div class="team-row {w2_gf}"><span>{gf_t2}</span><span class="team-score">{gf_s2}</span></div>
+                    <div class="champ">👑 {champion_text}</div>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+    components.html(html, height=canvas_height + 16, scrolling=False)
+
+# ==============================================================================
+# 6. TAMPILAN UTAMA APLIKASI
+# ==============================================================================
+st.markdown("""
+<div class="nibc-hero">
+    <h1 class="nibc-title">🏀 NIBC 2026</h1>
+    <div class="nibc-bar"></div>
+    <p class="nibc-sub">Nusantara Internal Basketball Championship · UNP Kediri · Jadwal & Klasemen Resmi</p>
+</div>
+""", unsafe_allow_html=True)
+
+# Banner Pengumuman Lapangan
+if STATUS_LAPANGAN.upper() != "NORMAL":
+    st.error(PESAN_DELAY)
+else:
+    st.info("✅ Kondisi lapangan kondusif. Pertandingan berjalan sesuai jadwal.")
+
+tab_jadwal, tab_klasemen = st.tabs(["📅 Jadwal Pertandingan", "🏆 Klasemen & Babak Final"])
+
+# ------------------------------------------------------------------------------
+# TAB 1: JADWAL PERTANDINGAN
+# ------------------------------------------------------------------------------
+with tab_jadwal:
+    st.subheader("📅 Jadwal Pertandingan")
+    days_dict, err_msg = load_jadwal_pertandingan(GSHEET_CSV_URL)
+
+    if days_dict:
+        day_names = list(days_dict.keys())
+        short_labels = [name.split(",")[0].strip() for name in day_names]
+        sub_tabs = st.tabs([f"📌 {lbl}" for lbl in short_labels])
+
+        for idx, day_full_title in enumerate(day_names):
+            with sub_tabs[idx]:
+                st.markdown(f"**{day_full_title}**")
+                st.dataframe(
+                    days_dict[day_full_title],
+                    use_container_width=True,
+                    hide_index=True
+                )
+    else:
+        st.warning("⚠️ Jadwal pertandingan belum terbaca. Pastikan akses Share pada Spreadsheet sudah diatur ke 'Anyone with the link can view'.")
+        if err_msg:
+            st.caption(f"Detail teknis: {err_msg}")
+
+# ------------------------------------------------------------------------------
+# TAB 2: KLASEMEN & BABAK FINAL
+# ------------------------------------------------------------------------------
+with tab_klasemen:
+    sub_pi, sub_pa = st.tabs(["👩 Kategori Putri", "👨 Kategori Putra"])
+
+    # KATEGORI PUTRI (PERINGKAT 1 & 2 LANGSUNG FINAL)
+    with sub_pi:
+        pi_teams = [DATA_PI["TIM_1"], DATA_PI["TIM_2"], DATA_PI["TIM_3"]]
+        pi_matches = [
+            (DATA_PI["TIM_1"], DATA_PI["G1"][0], DATA_PI["TIM_2"], DATA_PI["G1"][1]),
+            (DATA_PI["TIM_2"], DATA_PI["G2"][0], DATA_PI["TIM_3"], DATA_PI["G2"][1]),
+            (DATA_PI["TIM_1"], DATA_PI["G3"][0], DATA_PI["TIM_3"], DATA_PI["G3"][1]),
+        ]
+        df_pi, pi_done = hitung_klasemen_3_tim(pi_teams, pi_matches)
+
+        col_k, col_h = st.columns([1.4, 1])
+        with col_k:
+            st.markdown("#### 📊 Klasemen Penyisihan Putri")
+            st.dataframe(style_klasemen_table(df_pi, mode="putri"), use_container_width=True, hide_index=True)
+            st.caption("🟡 **Kuning:** Lolos Final · Poin FIBA: Menang 2, Kalah 1, WO 0.")
+            st.download_button(
+                label="📸 Unduh Gambar Klasemen Putri (PNG)",
+                data=buat_gambar_klasemen(df_pi, "Klasemen Kategori Putri", mode="putri"),
+                file_name="NIBC2026_Klasemen_Putri.png",
+                mime="image/png",
+                key="dl_klasemen_pi"
+            )
+
+        with col_h:
+            st.markdown("#### 📋 Hasil Penyisihan (Game 1–3)")
+            st.markdown(
+                match_card_html("GAME 1 (PI) • DAY 1", DATA_PI["TIM_1"], DATA_PI["G1"][0], DATA_PI["TIM_2"], DATA_PI["G1"][1], is_putri=True) + "<br>" +
+                match_card_html("GAME 2 (PI) • DAY 2", DATA_PI["TIM_2"], DATA_PI["G2"][0], DATA_PI["TIM_3"], DATA_PI["G2"][1], is_putri=True) + "<br>" +
+                match_card_html("GAME 3 (PI) • DAY 2", DATA_PI["TIM_1"], DATA_PI["G3"][0], DATA_PI["TIM_3"], DATA_PI["G3"][1], is_putri=True),
+                unsafe_allow_html=True
+            )
+
+        st.divider()
+        st.markdown("#### 🏆 Babak Final Putri (Peringkat 1 vs Peringkat 2)")
+
+        r1_pi = df_pi.loc[0, "Tim"] if pi_done else "Peringkat 1 Putri"
+        r2_pi = df_pi.loc[1, "Tim"] if pi_done else "Peringkat 2 Putri"
+
+        gf_s1, gf_s2 = DATA_PI["FINAL"]
+        if gf_s1 > gf_s2:
+            champ_pi = r1_pi
+        elif gf_s2 > gf_s1:
+            champ_pi = r2_pi
+        else:
+            champ_pi = "Menunggu Final"
+
+        render_knockout_html(
+            cards_col1=[],
+            gf_title="🏆 FINAL PI • DAY 3",
+            gf_t1=r1_pi, gf_s1=gf_s1,
+            gf_t2=r2_pi, gf_s2=gf_s2,
+            champion_text=champ_pi,
+            is_direct_final=True
+        )
+
+    # KATEGORI PUTRA
+    with sub_pa:
+        ga_teams = [DATA_PA["A1"], DATA_PA["A2"], DATA_PA["A3"]]
+        ga_matches = [
+            (DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]),
+            (DATA_PA["A3"], DATA_PA["GA2"][0], DATA_PA["A1"], DATA_PA["GA2"][1]),
+            (DATA_PA["A3"], DATA_PA["GA3"][0], DATA_PA["A2"], DATA_PA["GA3"][1]),
+        ]
+        df_ga, ga_done = hitung_klasemen_3_tim(ga_teams, ga_matches)
+
+        gb_teams = [DATA_PA["B1"], DATA_PA["B2"], DATA_PA["B3"]]
+        gb_matches = [
+            (DATA_PA["B1"], DATA_PA["GB1"][0], DATA_PA["B2"], DATA_PA["GB1"][1]),
+            (DATA_PA["B1"], DATA_PA["GB2"][0], DATA_PA["B3"], DATA_PA["GB2"][1]),
+            (DATA_PA["B2"], DATA_PA["GB3"][0], DATA_PA["B3"], DATA_PA["GB3"][1]),
+        ]
+        df_gb, gb_done = hitung_klasemen_3_tim(gb_teams, gb_matches)
+
+        col_ga, col_gb = st.columns(2)
+        with col_ga:
+            st.markdown("#### 📊 Klasemen Grup A")
+            st.dataframe(style_klasemen_table(df_ga, mode="putra"), use_container_width=True, hide_index=True)
+            st.download_button(
+                label="📸 Unduh Gambar Grup A (PNG)",
+                data=buat_gambar_klasemen(df_ga, "Klasemen Grup A · Putra", mode="putra"),
+                file_name="NIBC2026_Klasemen_Grup_A.png",
+                mime="image/png",
+                key="dl_klasemen_ga"
+            )
+            with st.expander("Lihat Skor Pertandingan Grup A", expanded=True):
+                st.markdown(
+                    match_card_html("GAME 1 (A | PA)", DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]) + "<br>" +
+                    match_card_html("GAME 2 (A | PA)", DATA_PA["A3"], DATA_PA["GA2"][0], DATA_PA["A1"], DATA_PA["GA2"][1]) + "<br>" +
+                    match_card_html("GAME 3 (A | PA)", DATA_PA["A3"], DATA_PA["GA3"][0], DATA_PA["A2"], DATA_PA["GA3"][1]),
+                    unsafe_allow_html=True
+                )
+
+        with col_gb:
+            st.markdown("#### 📊 Klasemen Grup B")
+            st.dataframe(style_klasemen_table(df_gb, mode="putra"), use_container_width=True, hide_index=True)
+            st.download_button(
+                label="📸 Unduh Gambar Grup B (PNG)",
+                data=buat_gambar_klasemen(df_gb, "Klasemen Grup B · Putra", mode="putra"),
+                file_name="NIBC2026_Klasemen_Grup_B.png",
+                mime="image/png",
+                key="dl_klasemen_gb"
+            )
+            with st.expander("Lihat Skor Pertandingan Grup B", expanded=True):
+                st.markdown(
+                    match_card_html("GAME 1 (B | PA)", DATA_PA["B1"], DATA_PA["GB1"][0], DATA_PA["B2"], DATA_PA["GB1"][1]) + "<br>" +
+                    match_card_html("GAME 2 (B | PA)", DATA_PA["B1"], DATA_PA["GB2"][0], DATA_PA["B3"], DATA_PA["GB2"][1]) + "<br>" +
+                    match_card_html("GAME 3 (B | PA)", DATA_PA["B2"], DATA_PA["GB3"][0], DATA_PA["B3"], DATA_PA["GB3"][1]),
+                    unsafe_allow_html=True
+                )
+
+        st.caption("🟡 **Kuning:** Lolos Semifinal · Poin FIBA: Menang 2, Kalah 1, WO 0.")
+        st.divider()
+        st.markdown("#### 🏆 Babak Semifinal & Final Putra")
+
+        juara_a = df_ga.loc[0, "Tim"] if ga_done else "Juara Grup A"
+        runner_a = df_ga.loc[1, "Tim"] if ga_done else "Runner-up Grup A"
+        juara_b = df_gb.loc[0, "Tim"] if gb_done else "Juara Grup B"
+        runner_b = df_gb.loc[1, "Tim"] if gb_done else "Runner-up Grup B"
+
+        sf1_s1, sf1_s2 = DATA_PA["SF1"]
+        if sf1_s1 > sf1_s2:
+            win_sf1 = juara_a
+        elif sf1_s2 > sf1_s1:
+            win_sf1 = runner_b
+        else:
+            win_sf1 = "Pemenang SF1"
+
+        sf2_s1, sf2_s2 = DATA_PA["SF2"]
+        if sf2_s1 > sf2_s2:
+            win_sf2 = juara_b
+        elif sf2_s2 > sf2_s1:
+            win_sf2 = runner_a
+        else:
+            win_sf2 = "Pemenang SF2"
+
+        gfa_s1, gfa_s2 = DATA_PA["FINAL"]
+        if gfa_s1 > gfa_s2:
+            champ_pa = win_sf1
+        elif gfa_s2 > gfa_s1:
+            champ_pa = win_sf2
+        else:
+            champ_pa = "Menunggu Final"
+
+        card_sf1 = match_card_html("SEMIFINAL 1 (1A VS 2B) • DAY 2", juara_a, sf1_s1, runner_b, sf1_s2)
+        card_sf2 = match_card_html("SEMIFINAL 2 (1B VS 2A) • DAY 2", juara_b, sf2_s1, runner_a, sf2_s2)
+
+        render_knockout_html(
+            cards_col1=[card_sf1, card_sf2],
+            gf_title="🏆 FINAL PA • DAY 3",
+            gf_t1=win_sf1, gf_s1=gfa_s1,
+            gf_t2=win_sf2, gf_s2=gfa_s2,
+            champion_text=champ_pa,
+            is_direct_final=False
+        )
