@@ -79,12 +79,12 @@ DATA_PA = {
     # Penyisihan Grup A sesuai urutan Jadwal
     "GA1": [28, 8],  # Game 1 (A | PA): JAYA FIKS vs FTIK
     "GA2": [7, 27],  # Game 2 (A | PA): DFB CLUB vs JAYA FIKS
-    "GA3": [6, 34],   # Game 3 (A | PA): DFB CLUB vs FTIK
+    "GA3": [6, 34],  # Game 3 (A | PA): DFB CLUB vs FTIK
 
     # Penyisihan Grup B sesuai urutan Jadwal
     "GB1": [16, 15], # Game 1 (B | PA): ABC DEMONG vs BEM FEB
     "GB2": [14, 5],  # Game 2 (B | PA): ABC DEMONG vs TITUT MAYAK
-    "GB3": [12, 8],   # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
+    "GB3": [12, 8],  # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
 
     # Babak Knockout
     "SF1": [0, 0],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
@@ -864,7 +864,7 @@ with tab_klasemen:
                 mime="image/png",
                 key="dl_klasemen_ga"
             )
-            with st.expander("Lihat Skor Pertandingan Grup A", expanded=True):
+            with st.expander("Lihat Skor Pertandingan Grup A", expanded=False):
                 st.markdown(
                     match_card_html("GAME 1 (A | PA)", DATA_PA["A1"], DATA_PA["GA1"][0], DATA_PA["A2"], DATA_PA["GA1"][1]) + "<br>" +
                     match_card_html("GAME 2 (A | PA)", DATA_PA["A3"], DATA_PA["GA2"][0], DATA_PA["A1"], DATA_PA["GA2"][1]) + "<br>" +
@@ -882,7 +882,7 @@ with tab_klasemen:
                 mime="image/png",
                 key="dl_klasemen_gb"
             )
-            with st.expander("Lihat Skor Pertandingan Grup B", expanded=True):
+            with st.expander("Lihat Skor Pertandingan Grup B", expanded=False):
                 st.markdown(
                     match_card_html("GAME 1 (B | PA)", DATA_PA["B1"], DATA_PA["GB1"][0], DATA_PA["B2"], DATA_PA["GB1"][1]) + "<br>" +
                     match_card_html("GAME 2 (B | PA)", DATA_PA["B1"], DATA_PA["GB2"][0], DATA_PA["B3"], DATA_PA["GB2"][1]) + "<br>" +
