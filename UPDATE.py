@@ -79,7 +79,7 @@ DATA_PA = {
 
     # Penyisihan Grup A sesuai urutan Jadwal
     "GA1": [28, 8],  # Game 1 (A | PA): JAYA FIKS vs FTIK
-    "GA2": [0, 0],  # Game 2 (A | PA): DFB CLUB vs JAYA FIKS
+    "GA2": [7, 27],  # Game 2 (A | PA): DFB CLUB vs JAYA FIKS
     "GA3": [0, 0],  # Game 3 (A | PA): DFB CLUB vs FTIK
 
     # Penyisihan Grup B sesuai urutan Jadwal
