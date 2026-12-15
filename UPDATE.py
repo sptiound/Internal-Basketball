@@ -57,7 +57,7 @@ DATA_PI = {
 
     # Penyisihan Grup sesuai urutan Jadwal (Isi [0, 0] jika belum main)
     "G1": [4, 9],  # Game 1 (PI): FEB vs CELSI
-    "G2": [0, 0],  # Game 2 (PI): CELSI vs DEF BASKETBALL
+    "G2": [2, 0],  # Game 2 (PI): CELSI vs DEF BASKETBALL
     "G3": [0, 0],  # Game 3 (PI): FEB vs DEF BASKETBALL
 
     # Babak Final (Rank 1 Grup vs Rank 2 Grup)
