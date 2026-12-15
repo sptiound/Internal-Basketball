@@ -87,7 +87,7 @@ DATA_PA = {
     "GB3": [12, 8],  # Game 3 (B | PA): BEM FEB vs TITUT MAYAK
 
     # Babak Knockout
-    "SF1": [0, 0],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
+    "SF1": [44, 12],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
     "SF2": [0, 0],    # Semifinal 2: Juara Grup B vs Runner-up Grup A
     "FINAL": [0, 0],  # Final PA: Win SF1 vs Win SF2
 }
