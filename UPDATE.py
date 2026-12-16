@@ -89,7 +89,7 @@ DATA_PA = {
     # Babak Knockout
     "SF1": [44, 12],    # Semifinal 1: Juara Grup A vs Runner-up Grup B
     "SF2": [10, 14],    # Semifinal 2: Juara Grup B vs Runner-up Grup A
-    "FINAL": [0, 0],  # Final PA: Win SF1 vs Win SF2
+    "FINAL": [50, 29],  # Final PA: Win SF1 vs Win SF2
 }
 
 GSHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv"
