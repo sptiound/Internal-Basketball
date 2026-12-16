@@ -61,7 +61,7 @@ DATA_PI = {
     "G3": [18, 2],  # Game 3 (PI): FEB vs DEF BASKETBALL
 
     # Babak Final (Rank 1 Grup vs Rank 2 Grup)
-    "FINAL": [0, 0],
+    "FINAL": [15, 10],
 }
 
 # --- D. DATA KATEGORI PUTRA (6 TIM -> 2 GRUP @3 TIM + SEMIFINAL + FINAL) ---
